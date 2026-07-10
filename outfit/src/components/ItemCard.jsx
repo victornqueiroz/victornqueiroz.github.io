@@ -1,0 +1,31 @@
+import { useData } from '../data/DataContext'
+import { CATEGORY_LABEL } from '../data/constants'
+import { Hanger } from './Icons'
+
+// A single closet item tile. `onClick` overrides the default navigate-to-detail
+// (used by the slot picker for selection instead).
+export default function ItemCard({ item, onClick }) {
+  const { photoUrls } = useData()
+  const url = item.photo_id ? photoUrls[item.photo_id] : null
+  const meta = [item.color, item.formality].filter(Boolean).join(' · ')
+
+  return (
+    <button className="card" onClick={onClick} style={{ position: 'relative' }}>
+      {item.status === 'dirty' && <span className="badge badge--dirty">Dirty</span>}
+      {url ? (
+        <img className="card__photo" src={url} alt={item.category} loading="lazy" />
+      ) : (
+        <div className="card__ph">
+          <Hanger width={30} height={30} />
+        </div>
+      )}
+      <div className="card__body">
+        <div className="card__title">
+          <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
+          {CATEGORY_LABEL[item.category]}
+        </div>
+        <div className="card__meta">{meta || 'No details'}</div>
+      </div>
+    </button>
+  )
+}
