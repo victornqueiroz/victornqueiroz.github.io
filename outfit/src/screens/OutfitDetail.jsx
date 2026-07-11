@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORY_LABEL } from '../data/constants'
+import { CATEGORY_SINGULAR } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Layers, Trash, Check, Hanger } from '../components/Icons'
 
@@ -84,7 +84,7 @@ export default function OutfitDetail() {
                   </div>
                 )}
                 <div style={{ flex: 1 }}>
-                  <div className="itemline__name">{CATEGORY_LABEL[item.category]}</div>
+                  <div className="itemline__name">{CATEGORY_SINGULAR[item.category]}</div>
                   <div className="itemline__meta">
                     {[item.color, item.formality].filter(Boolean).join(' · ') || '—'}
                   </div>

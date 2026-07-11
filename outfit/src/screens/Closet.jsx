@@ -1,101 +1,81 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES } from '../data/constants'
+import { CATEGORIES, SEASON_FILTERS, matchesSeason } from '../data/constants'
 import ItemCard from '../components/ItemCard'
-import TabBar from '../components/TabBar'
-import { Plus, Hanger } from '../components/Icons'
+import { Hanger } from '../components/Icons'
 
-const STATUS_FILTERS = [
-  { key: 'all', label: 'All' },
-  { key: 'clean', label: 'Clean' },
-  { key: 'dirty', label: 'Dirty' },
-]
-
+// Closet: one horizontal carousel per clothing type, with a season filter on top.
 export default function Closet() {
   const { items } = useData()
   const navigate = useNavigate()
-  const [category, setCategory] = useState('all')
-  const [status, setStatus] = useState('all')
+  const [season, setSeason] = useState('all')
 
-  const filtered = useMemo(
-    () =>
-      items.filter(
-        (i) =>
-          (category === 'all' || i.category === category) &&
-          (status === 'all' || i.status === status),
-      ),
-    [items, category, status],
-  )
+  const byCategory = useMemo(() => {
+    const inSeason = items.filter((i) => matchesSeason(i, season))
+    return CATEGORIES.map((c) => ({
+      ...c,
+      items: inSeason.filter((i) => i.category === c.key),
+    }))
+  }, [items, season])
+
+  const hasAny = byCategory.some((c) => c.items.length > 0)
 
   return (
-    <div className="screen screen--tabbed">
-      <div className="topbar">
-        <span className="topbar__big">Closet</span>
+    <div className="screen">
+      <div className="header">
+        <span className="header__title">Closet</span>
       </div>
 
       <div className="chips">
-        <button
-          className={'chip' + (category === 'all' ? ' chip--active' : '')}
-          onClick={() => setCategory('all')}
-        >
-          All
-        </button>
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.key}
-            className={'chip' + (category === c.key ? ' chip--active' : '')}
-            onClick={() => setCategory(c.key)}
-          >
-            {c.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="chips" style={{ paddingTop: 0 }}>
-        {STATUS_FILTERS.map((s) => (
+        {SEASON_FILTERS.map((s) => (
           <button
             key={s.key}
-            className={'chip' + (status === s.key ? ' chip--active' : '')}
-            onClick={() => setStatus(s.key)}
+            className={'chip' + (season === s.key ? ' chip--active' : '')}
+            onClick={() => setSeason(s.key)}
           >
             {s.label}
           </button>
         ))}
       </div>
 
-      <div className="content content--pad-bottom">
-        {filtered.length === 0 ? (
+      <div className="content content--pad-bottom" style={{ padding: '0 0 96px' }}>
+        {!hasAny ? (
           <div className="empty">
             <div className="empty__icon">
               <Hanger width={44} height={44} />
             </div>
             <div className="empty__title">
-              {items.length === 0 ? 'Your closet is empty' : 'Nothing matches'}
+              {items.length === 0 ? 'Your closet is empty' : 'Nothing this season'}
             </div>
             <div className="empty__sub">
               {items.length === 0
                 ? 'Tap + to add your first piece.'
-                : 'Try a different filter.'}
+                : 'Try a different season filter.'}
             </div>
           </div>
         ) : (
-          <div className="grid">
-            {filtered.map((item) => (
-              <ItemCard
-                key={item.id}
-                item={item}
-                onClick={() => navigate(`/item/${item.id}`)}
-              />
-            ))}
-          </div>
+          byCategory
+            .filter((c) => c.items.length > 0)
+            .map((c) => (
+              <section className="row" key={c.key}>
+                <div className="row__head">
+                  <span className="row__title">{c.label}</span>
+                  <span className="row__count">{c.items.length}</span>
+                </div>
+                <div className="carousel">
+                  {c.items.map((item) => (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      onClick={() => navigate(`/item/${item.id}`)}
+                    />
+                  ))}
+                </div>
+              </section>
+            ))
         )}
       </div>
-
-      <button className="fab" aria-label="Add item" onClick={() => navigate('/add-item')}>
-        <Plus />
-      </button>
-      <TabBar />
     </div>
   )
 }

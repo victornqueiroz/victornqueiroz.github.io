@@ -1,13 +1,15 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORY_LABEL } from '../data/constants'
+import { useBuild } from '../build/BuildContext'
+import { CATEGORY_SINGULAR } from '../data/constants'
 import TopBar from '../components/TopBar'
-import { Hanger, Trash, Wash, Check } from '../components/Icons'
+import { Hanger, Wash, Check, Sparkle, Pencil } from '../components/Icons'
 
 export default function ItemDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getItem, photoUrls, updateItem, deleteItem } = useData()
+  const { getItem, photoUrls, updateItem } = useData()
+  const { setSlot } = useBuild()
   const item = getItem(id)
 
   if (!item) {
@@ -23,73 +25,73 @@ export default function ItemDetail() {
 
   const url = item.photo_id ? photoUrls[item.photo_id] : null
   const isDirty = item.status === 'dirty'
+  const tags = [item.color, item.formality, item.season].filter(Boolean)
 
-  async function toggleStatus() {
+  async function toggleLaundry() {
     await updateItem(id, { status: isDirty ? 'clean' : 'dirty' })
   }
 
-  async function remove() {
-    if (!confirm('Delete this item? It will be removed from any outfits too.')) return
-    await deleteItem(id)
-    navigate('/')
+  function addToOutfit() {
+    // Pre-fill this item's slot, then drop into the builder.
+    setSlot(item.category, item.id)
+    navigate('/build')
   }
 
   return (
     <div className="screen">
-      <TopBar title={CATEGORY_LABEL[item.category]} />
-
-      {url ? (
-        <img className="hero" src={url} alt={item.category} />
-      ) : (
-        <div className="hero hero--ph">
-          <Hanger width={56} height={56} />
-        </div>
-      )}
+      <TopBar title={CATEGORY_SINGULAR[item.category]} />
 
       <div className="detail-body">
-        <h1 className="detail-title">
+        {/* The photo is tappable — a shortcut into editing. */}
+        <button
+          onClick={() => navigate(`/item/${id}/edit`)}
+          style={{ display: 'block', width: '100%', padding: 0 }}
+          aria-label="Edit item"
+        >
+          {url ? (
+            <img className="item-photo" src={url} alt={item.category} />
+          ) : (
+            <div className="item-photo item-photo--ph">
+              <Hanger width={44} height={44} />
+            </div>
+          )}
+        </button>
+
+        <h1 className="detail-title" style={{ marginTop: 16 }}>
           <span className={'dot ' + (isDirty ? 'dot--dirty' : 'dot--clean')} />
-          {CATEGORY_LABEL[item.category]}
+          {CATEGORY_SINGULAR[item.category]}
         </h1>
 
-        <div className="stat-row">
-          <div className="stat">
-            <div className="stat__num">{item.wear_count}</div>
-            <div className="stat__label">Times worn</div>
-          </div>
-          <div className="stat">
-            <div className="stat__num">{item.last_worn || '—'}</div>
-            <div className="stat__label">Last worn</div>
-          </div>
+        <div className="tagline">
+          {tags.length ? (
+            tags.map((t, i) => (
+              <span className="tag" key={i}>
+                {t}
+              </span>
+            ))
+          ) : (
+            <span className="tag">no details</span>
+          )}
         </div>
 
-        <div className="meta-list">
-          <div className="meta-list__row">
-            <span className="meta-list__k">Color</span>
-            <span className="meta-list__v">{item.color || '—'}</span>
+        {item.wear_count > 0 && (
+          <div className="subtle-note">
+            Worn {item.wear_count}× · last {item.last_worn}
           </div>
-          <div className="meta-list__row">
-            <span className="meta-list__k">Formality</span>
-            <span className="meta-list__v">{item.formality}</span>
-          </div>
-          <div className="meta-list__row">
-            <span className="meta-list__k">Season</span>
-            <span className="meta-list__v">{item.season}</span>
-          </div>
-          <div className="meta-list__row">
-            <span className="meta-list__k">Status</span>
-            <span className="meta-list__v">{item.status}</span>
-          </div>
-        </div>
+        )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
-          <button className="btn btn--ghost" onClick={toggleStatus}>
+        <div className="actions">
+          <button className="btn btn--primary" onClick={toggleLaundry}>
             {isDirty ? <Check width={20} height={20} /> : <Wash width={20} height={20} />}
-            {isDirty ? 'Mark as clean' : 'Mark as dirty'}
+            {isDirty ? 'Back to clean' : 'Laundry'}
           </button>
-          <button className="btn btn--danger" onClick={remove}>
-            <Trash width={20} height={20} />
-            Delete item
+          <button className="btn btn--ghost" onClick={addToOutfit}>
+            <Sparkle width={20} height={20} />
+            Add to outfit
+          </button>
+          <button className="btn btn--ghost" onClick={() => navigate(`/item/${id}/edit`)}>
+            <Pencil width={20} height={20} />
+            Edit item
           </button>
         </div>
       </div>

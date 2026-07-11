@@ -1,5 +1,5 @@
 import { useData } from '../data/DataContext'
-import { CATEGORY_LABEL } from '../data/constants'
+import { CATEGORY_SINGULAR } from '../data/constants'
 import { Hanger } from './Icons'
 
 // A single closet item tile. `onClick` overrides the default navigate-to-detail
@@ -22,7 +22,7 @@ export default function ItemCard({ item, onClick }) {
       <div className="card__body">
         <div className="card__title">
           <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
-          {CATEGORY_LABEL[item.category]}
+          {CATEGORY_SINGULAR[item.category]}
         </div>
         <div className="card__meta">{meta || 'No details'}</div>
       </div>

@@ -1,16 +1,25 @@
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import TabBar from '../components/TabBar'
 import { Layers, Sparkle } from '../components/Icons'
 
+// Home / main tab. Building a look starts here (via the FAB or the empty-state
+// button) rather than from a dedicated Build tab.
 export default function Outfits() {
   const navigate = useNavigate()
   const { outfits, photoUrls } = useData()
 
   return (
-    <div className="screen screen--tabbed">
-      <div className="topbar">
-        <span className="topbar__big">Outfits</span>
+    <div className="screen">
+      <div className="header">
+        <span className="header__title">Outfits</span>
+        <button
+          className="chip"
+          style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+          onClick={() => navigate('/build')}
+        >
+          <Sparkle width={16} height={16} />
+          New
+        </button>
       </div>
 
       <div className="content content--pad-bottom">
@@ -20,7 +29,7 @@ export default function Outfits() {
               <Layers width={44} height={44} />
             </div>
             <div className="empty__title">No outfits yet</div>
-            <div className="empty__sub">Head to Build to put a look together.</div>
+            <div className="empty__sub">Put a look together from what's in your closet.</div>
             <button
               className="btn btn--primary"
               style={{ maxWidth: 220, margin: '20px auto 0' }}
@@ -31,7 +40,7 @@ export default function Outfits() {
             </button>
           </div>
         ) : (
-          <div className="grid">
+          <div className="grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {outfits.map((o) => {
               const url = o.photo_id ? photoUrls[o.photo_id] : null
               const count = (o.item_ids || []).length
@@ -61,8 +70,6 @@ export default function Outfits() {
           </div>
         )}
       </div>
-
-      <TabBar />
     </div>
   )
 }

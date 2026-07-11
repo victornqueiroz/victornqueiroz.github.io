@@ -4,7 +4,7 @@ create table if not exists items (
   category text not null check (category in ('top','bottom','outerwear','shoes','accessory')),
   color text,
   formality text default 'casual' check (formality in ('casual','smart','formal')),
-  season text default 'all season' check (season in ('all season','warm','cold')),
+  season text default 'all season' check (season in ('all season','spring','summer','autumn','winter')),
   status text not null default 'clean' check (status in ('clean','dirty')),
   wear_count int not null default 0,
   last_worn date,

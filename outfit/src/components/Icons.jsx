@@ -57,6 +57,11 @@ export const Sparkle = (p) => (
     <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6L12 4z" />
   </svg>
 )
+export const Pencil = (p) => (
+  <svg {...base} {...p}>
+    <path d="M14.5 5.5l4 4M4 20l1-4L16 5a2.1 2.1 0 013 3L8 19l-4 1z" />
+  </svg>
+)
 export const Wash = (p) => (
   <svg {...base} {...p}>
     <path d="M5 5h14v14a0 0 0 010 0H5a0 0 0 010 0V5z" />

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
-import { SLOTS, CATEGORY_LABEL } from '../data/constants'
+import { SLOTS, CATEGORY_SINGULAR } from '../data/constants'
 import ItemCard from '../components/ItemCard'
 import TopBar from '../components/TopBar'
 import { Hanger } from '../components/Icons'
@@ -61,7 +61,7 @@ export default function SlotPicker() {
             <div className="empty__icon">
               <Hanger width={44} height={44} />
             </div>
-            <div className="empty__title">No clean {CATEGORY_LABEL[slotDef.category]} items</div>
+            <div className="empty__title">No clean {CATEGORY_SINGULAR[slotDef.category]} items</div>
             <div className="empty__sub">Add one, or mark something clean in your closet.</div>
           </div>
         ) : (

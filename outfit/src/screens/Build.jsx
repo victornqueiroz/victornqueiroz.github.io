@@ -1,26 +1,36 @@
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
-import { SLOTS, CATEGORY_LABEL } from '../data/constants'
-import TabBar from '../components/TabBar'
+import { SLOTS, CATEGORY_SINGULAR } from '../data/constants'
+import TopBar from '../components/TopBar'
 import { Chevron, Hanger, Check } from '../components/Icons'
 
+// Reached from the Outfits tab. Every slot is optional; you just need at least
+// one piece before naming the look.
 export default function Build() {
   const navigate = useNavigate()
   const { getItem, photoUrls } = useData()
   const { selection, reset } = useBuild()
 
-  const requiredFilled = SLOTS.filter((s) => s.required).every((s) => selection[s.key])
+  const chosen = Object.keys(selection).length
 
   return (
-    <div className="screen screen--tabbed">
-      <div className="topbar">
-        <span className="topbar__big">Build a look</span>
-      </div>
+    <div className="screen">
+      <TopBar
+        title="Build a look"
+        onBack={() => navigate('/')}
+        right={
+          chosen > 0 ? (
+            <button className="chip" onClick={reset}>
+              Clear
+            </button>
+          ) : null
+        }
+      />
 
-      <div className="content" style={{ paddingBottom: 160 }}>
-        <p className="empty__sub" style={{ margin: '0 2px 16px' }}>
-          Fill the required slots, then name your outfit. Only clean items show up.
+      <div className="content" style={{ paddingBottom: 24 }}>
+        <p className="empty__sub" style={{ margin: '4px 2px 16px' }}>
+          Tap a slot to add a piece. Add as many or as few as you like.
         </p>
 
         {SLOTS.map((slot) => {
@@ -32,60 +42,36 @@ export default function Build() {
               className="slot"
               onClick={() => navigate(`/build/pick/${slot.key}`)}
             >
-              {item ? (
-                url ? (
-                  <img className="slot__thumb" src={url} alt="" />
-                ) : (
-                  <div className="slot__thumb slot__thumb--ph">
-                    <Hanger width={24} height={24} />
-                  </div>
-                )
+              {item && url ? (
+                <img className="slot__thumb" src={url} alt="" />
               ) : (
-                <div className="slot__thumb slot__thumb--ph">+</div>
+                <div className="slot__thumb slot__thumb--ph">{item ? <Hanger width={24} height={24} /> : '+'}</div>
               )}
               <div className="slot__text">
-                <div className="slot__name">
-                  {slot.label}
-                  {slot.required ? '' : '  ·  optional'}
+                <div className="slot__name">{slot.label}</div>
+                <div className="slot__val">
+                  {item
+                    ? [item.color, item.formality].filter(Boolean).join(' · ') ||
+                      CATEGORY_SINGULAR[item.category]
+                    : 'Tap to add'}
                 </div>
-                {item ? (
-                  <div className="slot__val">
-                    {[item.color, item.formality].filter(Boolean).join(' · ') ||
-                      CATEGORY_LABEL[item.category]}
-                  </div>
-                ) : slot.required ? (
-                  <div className="slot__req">Required</div>
-                ) : (
-                  <div className="slot__val">Tap to add</div>
-                )}
               </div>
               <Chevron className="slot__chevron" width={20} height={20} />
             </button>
           )
         })}
-
-        <button
-          className="btn btn--ghost"
-          style={{ marginTop: 8 }}
-          onClick={reset}
-          disabled={Object.keys(selection).length === 0}
-        >
-          Clear all
-        </button>
       </div>
 
-      <div className="actionbar" style={{ position: 'fixed', left: 0, right: 0, bottom: 'var(--tab-h)' }}>
+      <div className="actionbar">
         <button
           className="btn btn--primary"
-          disabled={!requiredFilled}
+          disabled={chosen === 0}
           onClick={() => navigate('/build/name')}
         >
           <Check width={20} height={20} />
-          {requiredFilled ? 'Name this look' : 'Add Top, Bottom & Shoes'}
+          {chosen === 0 ? 'Add at least one piece' : 'Name this look'}
         </button>
       </div>
-
-      <TabBar />
     </div>
   )
 }

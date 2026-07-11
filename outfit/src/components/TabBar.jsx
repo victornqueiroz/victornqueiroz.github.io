@@ -1,13 +1,13 @@
 import { NavLink } from 'react-router-dom'
-import { Hanger, Sparkle, Layers } from './Icons'
+import { Hanger, Layers } from './Icons'
 
+// Two top-level tabs: Outfits is the home/main tab, Closet is the wardrobe.
+// Building an outfit lives inside the Outfits tab, not as its own tab.
 const tabs = [
-  { to: '/', label: 'Closet', Icon: Hanger, end: true },
-  { to: '/build', label: 'Build', Icon: Sparkle, end: false },
-  { to: '/outfits', label: 'Outfits', Icon: Layers, end: false },
+  { to: '/', label: 'Outfits', Icon: Layers, end: true },
+  { to: '/closet', label: 'Closet', Icon: Hanger, end: false },
 ]
 
-// Persistent bottom tab bar shown only on the three top-level screens.
 export default function TabBar() {
   return (
     <nav className="tabbar">

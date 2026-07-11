@@ -34,10 +34,17 @@ body,
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: #c9c2b4;
   color: var(--ink);
   overscroll-behavior-y: none;
   -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 button {
@@ -55,17 +62,52 @@ select {
   color: inherit;
 }
 
-/* ---------- app frame ---------- */
+/* ---------- device frame ----------
+   On mobile the app fills the viewport. On wider screens it's centered inside a
+   phone-shaped frame so it always feels like a mobile app. `.device` is the
+   positioning context (relative) for the FAB, and a flex column so the tab bar
+   sits at the bottom while `.device__body` scrolls. */
+
+.device {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.device__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (min-width: 480px) {
+  #root {
+    padding: 24px;
+  }
+  .device {
+    width: 393px;
+    height: 852px;
+    max-height: calc(100dvh - 48px);
+    border-radius: 48px;
+    box-shadow:
+      0 0 0 11px #0d0d0e,
+      0 0 0 13px #2a2a2d,
+      0 32px 80px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ---------- app screen ---------- */
 
 .screen {
   min-height: 100%;
   display: flex;
   flex-direction: column;
   padding-top: var(--safe-top);
-}
-
-.screen--tabbed {
-  padding-bottom: calc(var(--tab-h) + var(--safe-bottom));
 }
 
 .boot {
@@ -92,14 +134,14 @@ select {
 
 .topbar {
   position: sticky;
-  top: var(--safe-top);
+  top: 0;
   z-index: 20;
   height: var(--top-h);
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: saturate(1.4) blur(12px);
   -webkit-backdrop-filter: saturate(1.4) blur(12px);
 }
@@ -123,11 +165,23 @@ select {
 .iconbtn:active {
   background: var(--surface-2);
 }
-.topbar__big {
+/* Large title header for the two top-level tabs. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: calc(var(--safe-top) + 14px) 16px 8px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(12px);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+}
+.header__title {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  padding: 4px 16px 10px;
 }
 
 /* ---------- content ---------- */
@@ -179,13 +233,46 @@ select {
   color: #fff;
 }
 
-/* ---------- item grid ---------- */
+/* ---------- closet carousels ---------- */
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
+.row {
+  margin-top: 18px;
 }
+.row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 16px 10px;
+}
+.row__title {
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.row__count {
+  font-size: 13px;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+.carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 2px 16px 4px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+.carousel .card {
+  width: 150px;
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* ---------- item card ---------- */
+
 .card {
   background: var(--surface);
   border-radius: var(--radius);
@@ -263,11 +350,11 @@ select {
 
 .empty {
   text-align: center;
-  padding: 64px 24px;
+  padding: 56px 24px;
   color: var(--ink-soft);
 }
 .empty__icon {
-  font-size: 40px;
+  color: var(--ink-faint);
   margin-bottom: 12px;
 }
 .empty__title {
@@ -283,7 +370,7 @@ select {
 /* ---------- FAB ---------- */
 
 .fab {
-  position: fixed;
+  position: absolute;
   right: 18px;
   bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px);
   width: 58px;
@@ -301,18 +388,15 @@ select {
   transform: scale(0.92);
 }
 
-/* ---------- tab bar ---------- */
+/* ---------- tab bar (flex child, pinned at bottom) ---------- */
 
 .tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: 0 0 auto;
   z-index: 25;
   height: calc(var(--tab-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
   display: flex;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
   backdrop-filter: blur(16px) saturate(1.4);
   -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border-top: 1px solid var(--line);
@@ -327,6 +411,7 @@ select {
   color: var(--ink-faint);
   font-size: 11px;
   font-weight: 600;
+  text-decoration: none;
   transition: color 0.15s;
 }
 .tab--active {
@@ -372,7 +457,7 @@ select {
   position: sticky;
   bottom: 0;
   padding: 14px 16px calc(14px + var(--safe-bottom));
-  background: linear-gradient(to top, var(--bg) 70%, transparent);
+  background: linear-gradient(to top, var(--bg) 72%, transparent);
   display: flex;
   gap: 10px;
 }
@@ -422,7 +507,7 @@ select {
   color: #fff;
 }
 
-/* ---------- add-item photo step ---------- */
+/* ---------- photo picker ---------- */
 
 .photopick {
   aspect-ratio: 4 / 5;
@@ -459,23 +544,32 @@ select {
   background: rgba(255, 255, 255, 0.7);
 }
 
-.steps {
+/* compact picker: small square used on the single-screen add form */
+.photopick--sm {
+  width: 116px;
+  height: 116px;
+  aspect-ratio: auto;
+  border-radius: var(--radius-sm);
+  flex: 0 0 auto;
+}
+.photopick--sm .photopick__hint {
+  font-size: 12px;
+}
+.photorow {
   display: flex;
-  gap: 6px;
-  padding: 0 16px 8px;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 20px;
 }
-.step-dot {
-  height: 4px;
-  flex: 1;
-  border-radius: 2px;
-  background: var(--line);
-}
-.step-dot--on {
-  background: var(--ink);
+.photorow__text {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.4;
 }
 
 /* ---------- detail screens ---------- */
 
+/* large hero (outfit detail) */
 .hero {
   width: 100%;
   aspect-ratio: 4 / 5;
@@ -488,17 +582,71 @@ select {
   place-items: center;
   color: var(--ink-faint);
 }
+
+/* compact centered photo (item detail) */
+.item-photo {
+  display: block;
+  margin: 8px auto 0;
+  width: 62%;
+  max-width: 240px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 20px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+.item-photo--ph {
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+}
+
 .detail-body {
-  padding: 20px 16px 24px;
+  padding: 18px 16px 24px;
 }
 .detail-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  text-align: center;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 9px;
 }
+
+/* subtle, low-emphasis tag line for item metadata */
+.tagline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 10px 0 4px;
+}
+.tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface-2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: capitalize;
+}
+.subtle-note {
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 22px;
+}
+
 .stat-row {
   display: flex;
   gap: 10px;
@@ -520,28 +668,6 @@ select {
   font-size: 12px;
   color: var(--ink-soft);
   margin-top: 2px;
-}
-.meta-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--line);
-}
-.meta-list__row {
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 16px;
-  background: var(--surface);
-  font-size: 15px;
-}
-.meta-list__k {
-  color: var(--ink-soft);
-}
-.meta-list__v {
-  font-weight: 650;
-  text-transform: capitalize;
 }
 
 /* ---------- build slots ---------- */
@@ -583,13 +709,6 @@ select {
 .slot__name {
   font-size: 16px;
   font-weight: 700;
-}
-.slot__req {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--gold);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 .slot__val {
   font-size: 13.5px;
@@ -636,9 +755,9 @@ select {
 }
 
 .toast {
-  position: fixed;
+  position: absolute;
   left: 50%;
-  bottom: calc(var(--tab-h) + var(--safe-bottom) + 20px);
+  bottom: calc(var(--safe-bottom) + 24px);
   transform: translateX(-50%);
   background: var(--ink);
   color: #fff;
@@ -649,6 +768,7 @@ select {
   z-index: 50;
   box-shadow: var(--shadow);
   animation: toast-in 0.2s ease;
+  white-space: nowrap;
 }
 @keyframes toast-in {
   from {
