@@ -1,14 +1,17 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
+import { useBuild } from '../build/BuildContext'
 import { CATEGORY_SINGULAR } from '../data/constants'
+import OutfitCollage from '../components/OutfitCollage'
 import TopBar from '../components/TopBar'
-import { Layers, Trash, Check, Hanger } from '../components/Icons'
+import { Trash, Check, Pencil, Hanger } from '../components/Icons'
 
 export default function OutfitDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { getOutfit, getItem, photoUrls, wearOutfit, deleteOutfit } = useData()
+  const { loadForEdit } = useBuild()
   const [toast, setToast] = useState(null)
 
   const outfit = getOutfit(id)
@@ -24,7 +27,6 @@ export default function OutfitDetail() {
     )
   }
 
-  const url = outfit.photo_id ? photoUrls[outfit.photo_id] : null
   const items = (outfit.item_ids || []).map((iid) => ({ id: iid, item: getItem(iid) }))
 
   async function wore() {
@@ -33,28 +35,30 @@ export default function OutfitDetail() {
     setTimeout(() => setToast(null), 1800)
   }
 
+  function editPieces() {
+    // Seed the builder with this outfit's pieces (slot === category), in edit mode.
+    const slotMap = {}
+    for (const { id: iid, item } of items) {
+      if (item) slotMap[item.category] = iid
+    }
+    loadForEdit(id, slotMap)
+    navigate('/build')
+  }
+
   async function remove() {
     if (!confirm('Delete this outfit? Your items stay in the closet.')) return
     await deleteOutfit(id)
-    navigate('/outfits')
+    navigate('/')
   }
 
   return (
     <div className="screen">
-      <TopBar title={outfit.name} />
+      <TopBar title="Outfit" />
 
-      {url ? (
-        <img className="hero" src={url} alt={outfit.name} />
-      ) : (
-        <div className="hero hero--ph">
-          <Layers width={56} height={56} />
-        </div>
-      )}
+      <OutfitCollage outfit={outfit} className="collage--hero" />
 
       <div className="detail-body">
-        <h1 className="detail-title">{outfit.name}</h1>
-
-        <div className="stat-row">
+        <div className="stat-row" style={{ marginTop: 4 }}>
           <div className="stat">
             <div className="stat__num">{outfit.wear_count}</div>
             <div className="stat__label">Times worn</div>
@@ -71,22 +75,21 @@ export default function OutfitDetail() {
         <div>
           {items.map(({ id: iid, item }) =>
             item ? (
-              <button
-                key={iid}
-                className="itemline"
-                onClick={() => navigate(`/item/${iid}`)}
-              >
+              <button key={iid} className="itemline" onClick={() => navigate(`/item/${iid}`)}>
                 {item.photo_id && photoUrls[item.photo_id] ? (
                   <img className="itemline__thumb" src={photoUrls[item.photo_id]} alt="" />
                 ) : (
-                  <div className="itemline__thumb slot__thumb--ph" style={{ display: 'grid', placeItems: 'center' }}>
+                  <div
+                    className="itemline__thumb slot__thumb--ph"
+                    style={{ display: 'grid', placeItems: 'center' }}
+                  >
                     <Hanger width={20} height={20} />
                   </div>
                 )}
                 <div style={{ flex: 1 }}>
                   <div className="itemline__name">{CATEGORY_SINGULAR[item.category]}</div>
                   <div className="itemline__meta">
-                    {[item.color, item.formality].filter(Boolean).join(' · ') || '—'}
+                    {(item.formality || []).join(' · ') || '—'}
                   </div>
                 </div>
                 <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
@@ -100,10 +103,14 @@ export default function OutfitDetail() {
           )}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 22 }}>
+        <div className="actions">
           <button className="btn btn--primary" onClick={wore}>
             <Check width={20} height={20} />
             Wore it today
+          </button>
+          <button className="btn btn--ghost" onClick={editPieces}>
+            <Pencil width={20} height={20} />
+            Edit pieces
           </button>
           <button className="btn btn--danger" onClick={remove}>
             <Trash width={20} height={20} />

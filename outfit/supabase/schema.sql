@@ -2,9 +2,9 @@
 create table if not exists items (
   id uuid primary key default gen_random_uuid(),
   category text not null check (category in ('top','bottom','outerwear','shoes','accessory')),
-  color text,
-  formality text default 'casual' check (formality in ('casual','smart','formal')),
-  season text default 'all season' check (season in ('all season','spring','summer','autumn','winter')),
+  -- Tags are multi-select. Empty season array means "all season".
+  formality text[] not null default '{}',
+  season text[] not null default '{}',
   status text not null default 'clean' check (status in ('clean','dirty')),
   wear_count int not null default 0,
   last_worn date,

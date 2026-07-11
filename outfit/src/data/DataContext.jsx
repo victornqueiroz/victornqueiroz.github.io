@@ -64,12 +64,20 @@ export function DataProvider({ children }) {
   )
 
   const createOutfit = useCallback(
-    async (name, itemIds, file) => {
-      const outfit = await db.createOutfit(name, itemIds, file)
-      await Promise.all([refresh(), file ? refreshPhotos() : Promise.resolve()])
+    async (itemIds) => {
+      const outfit = await db.createOutfit(itemIds)
+      await refresh()
       return outfit
     },
-    [refresh, refreshPhotos],
+    [refresh],
+  )
+
+  const updateOutfit = useCallback(
+    async (id, patch) => {
+      await db.updateOutfit(id, patch)
+      await refresh()
+    },
+    [refresh],
   )
 
   const deleteOutfit = useCallback(
@@ -99,6 +107,7 @@ export function DataProvider({ children }) {
     updateItem,
     deleteItem,
     createOutfit,
+    updateOutfit,
     deleteOutfit,
     wearOutfit,
   }

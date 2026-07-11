@@ -16,10 +16,9 @@ export const CATEGORY_SINGULAR = {
   accessory: 'Accessory',
 }
 
+// Tags are multi-select (an item can be several at once). No color tag.
 export const FORMALITY = ['casual', 'smart', 'formal']
-
-// Item season plus the "all season" catch-all used as the default.
-export const SEASON = ['all season', 'spring', 'summer', 'autumn', 'winter']
+export const SEASON = ['spring', 'summer', 'autumn', 'winter']
 
 // Top-of-Closet season filter.
 export const SEASON_FILTERS = [
@@ -30,9 +29,16 @@ export const SEASON_FILTERS = [
   { key: 'winter', label: 'Winter' },
 ]
 
-// An item shows under a season filter if it's tagged "all season" or matches.
+// An item with no season tags counts as all-season (shows under every filter).
 export function matchesSeason(item, filter) {
-  return filter === 'all' || item.season === 'all season' || item.season === filter
+  const seasons = item.season || []
+  return filter === 'all' || seasons.length === 0 || seasons.includes(filter)
+}
+
+// Toggle a value in a tag array (used by the add/edit multi-selects).
+export function toggleTag(list, value) {
+  const arr = list || []
+  return arr.includes(value) ? arr.filter((v) => v !== value) : [...arr, value]
 }
 
 // Outfit builder slots — all optional now. Slot order drives display order.

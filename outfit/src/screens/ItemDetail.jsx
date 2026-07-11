@@ -9,7 +9,7 @@ export default function ItemDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { getItem, photoUrls, updateItem } = useData()
-  const { setSlot } = useBuild()
+  const { startNew } = useBuild()
   const item = getItem(id)
 
   if (!item) {
@@ -25,15 +25,15 @@ export default function ItemDetail() {
 
   const url = item.photo_id ? photoUrls[item.photo_id] : null
   const isDirty = item.status === 'dirty'
-  const tags = [item.color, item.formality, item.season].filter(Boolean)
+  const tags = [...(item.formality || []), ...(item.season || [])]
 
   async function toggleLaundry() {
     await updateItem(id, { status: isDirty ? 'clean' : 'dirty' })
   }
 
   function addToOutfit() {
-    // Pre-fill this item's slot, then drop into the builder.
-    setSlot(item.category, item.id)
+    // Start a fresh look seeded with this item in its slot, then open the builder.
+    startNew({ [item.category]: item.id })
     navigate('/build')
   }
 

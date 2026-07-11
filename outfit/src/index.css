@@ -271,6 +271,47 @@ select {
   scroll-snap-align: start;
 }
 
+/* ---------- outfit collage ---------- */
+
+.collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  width: 100%;
+  background: var(--line);
+  overflow: hidden;
+}
+.card .collage {
+  aspect-ratio: 1;
+}
+.collage--hero {
+  aspect-ratio: 4 / 5;
+}
+.collage__cell {
+  position: relative;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.collage__cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.collage__ph {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+.collage__empty {
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+}
+
 /* ---------- item card ---------- */
 
 .card {

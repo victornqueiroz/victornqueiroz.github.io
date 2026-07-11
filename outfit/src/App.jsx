@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation, useNavigate } from 'react-router-dom'
 import { useData } from './data/DataContext'
+import { useBuild } from './build/BuildContext'
 import Outfits from './screens/Outfits'
 import Closet from './screens/Closet'
 import AddItem from './screens/AddItem'
@@ -7,7 +8,6 @@ import ItemDetail from './screens/ItemDetail'
 import EditItem from './screens/EditItem'
 import Build from './screens/Build'
 import SlotPicker from './screens/SlotPicker'
-import NameOutfit from './screens/NameOutfit'
 import OutfitDetail from './screens/OutfitDetail'
 import TabBar from './components/TabBar'
 import { Plus } from './components/Icons'
@@ -21,11 +21,18 @@ const FAB_ACTION = {
 
 export default function App() {
   const { ready } = useData()
+  const { startNew } = useBuild()
   const location = useLocation()
   const navigate = useNavigate()
 
   const topLevel = location.pathname === '/' || location.pathname === '/closet'
   const fab = FAB_ACTION[location.pathname]
+
+  function onFab() {
+    // Starting an outfit from the FAB always begins a fresh, empty build.
+    if (fab.to === '/build') startNew()
+    navigate(fab.to)
+  }
 
   return (
     <div className="device">
@@ -43,14 +50,13 @@ export default function App() {
             <Route path="/item/:id/edit" element={<EditItem />} />
             <Route path="/build" element={<Build />} />
             <Route path="/build/pick/:slot" element={<SlotPicker />} />
-            <Route path="/build/name" element={<NameOutfit />} />
             <Route path="/outfit/:id" element={<OutfitDetail />} />
           </Routes>
         )}
       </div>
 
       {ready && fab && (
-        <button className="fab" aria-label={fab.label} onClick={() => navigate(fab.to)}>
+        <button className="fab" aria-label={fab.label} onClick={onFab}>
           <Plus />
         </button>
       )}

@@ -57,10 +57,25 @@ export async function loadPhotoUrls() {
 
 // --- items --------------------------------------------------------------
 
+// Coerce older single-value records into the current multi-tag shape so data
+// created before the tags-as-arrays change keeps working.
+function normalizeItem(it) {
+  const formality = Array.isArray(it.formality)
+    ? it.formality
+    : it.formality
+      ? [it.formality]
+      : []
+  let season
+  if (Array.isArray(it.season)) season = it.season
+  else if (!it.season || it.season === 'all season') season = []
+  else season = [it.season]
+  return { ...it, formality, season }
+}
+
 export async function getItems() {
   const db = await dbPromise
   const all = await db.getAll('items')
-  return all.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+  return all.map(normalizeItem).sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
 }
 
 export async function addItem(fields, file) {
@@ -68,9 +83,8 @@ export async function addItem(fields, file) {
   const item = {
     id: uid(),
     category: fields.category,
-    color: fields.color || '',
-    formality: fields.formality || 'casual',
-    season: fields.season || 'all season',
+    formality: fields.formality || [],
+    season: fields.season || [],
     status: 'clean',
     wear_count: 0,
     last_worn: null,
@@ -113,13 +127,19 @@ export async function getOutfits() {
   return all.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
 }
 
-export async function createOutfit(name, itemIds, file) {
-  const photo_id = await storePhoto(file)
+// Outfits have no user-entered name and no fit photo — the thumbnail is a
+// collage rendered from the linked items. We keep an auto date label for
+// display and Supabase's not-null `name` column.
+function autoName() {
+  return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+export async function createOutfit(itemIds) {
   const outfit = {
     id: uid(),
-    name: name?.trim() || 'Untitled look',
+    name: autoName(),
     item_ids: itemIds,
-    photo_id,
+    photo_id: null,
     wear_count: 0,
     last_worn: null,
     created_at: new Date().toISOString(),
@@ -127,6 +147,15 @@ export async function createOutfit(name, itemIds, file) {
   const db = await dbPromise
   await db.put('outfits', outfit)
   return outfit
+}
+
+export async function updateOutfit(id, patch) {
+  const db = await dbPromise
+  const outfit = await db.get('outfits', id)
+  if (!outfit) return null
+  const next = { ...outfit, ...patch }
+  await db.put('outfits', next)
+  return next
 }
 
 export async function deleteOutfit(id) {

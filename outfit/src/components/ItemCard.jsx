@@ -7,7 +7,7 @@ import { Hanger } from './Icons'
 export default function ItemCard({ item, onClick }) {
   const { photoUrls } = useData()
   const url = item.photo_id ? photoUrls[item.photo_id] : null
-  const meta = [item.color, item.formality].filter(Boolean).join(' · ')
+  const meta = [...(item.formality || []), ...(item.season || [])].join(' · ')
 
   return (
     <button className="card" onClick={onClick} style={{ position: 'relative' }}>
@@ -24,7 +24,7 @@ export default function ItemCard({ item, onClick }) {
           <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
           {CATEGORY_SINGULAR[item.category]}
         </div>
-        <div className="card__meta">{meta || 'No details'}</div>
+        <div className="card__meta">{meta || 'No tags'}</div>
       </div>
     </button>
   )

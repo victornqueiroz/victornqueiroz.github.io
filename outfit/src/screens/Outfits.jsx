@@ -1,12 +1,19 @@
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
+import { useBuild } from '../build/BuildContext'
+import OutfitCollage from '../components/OutfitCollage'
 import { Layers, Sparkle } from '../components/Icons'
 
-// Home / main tab. Building a look starts here (via the FAB or the empty-state
-// button) rather than from a dedicated Build tab.
+// Home / main tab. Outfits are shown as item collages — no names.
 export default function Outfits() {
   const navigate = useNavigate()
-  const { outfits, photoUrls } = useData()
+  const { outfits } = useData()
+  const { startNew } = useBuild()
+
+  function newLook() {
+    startNew()
+    navigate('/build')
+  }
 
   return (
     <div className="screen">
@@ -15,7 +22,7 @@ export default function Outfits() {
         <button
           className="chip"
           style={{ display: 'flex', alignItems: 'center', gap: 6 }}
-          onClick={() => navigate('/build')}
+          onClick={newLook}
         >
           <Sparkle width={16} height={16} />
           New
@@ -30,11 +37,7 @@ export default function Outfits() {
             </div>
             <div className="empty__title">No outfits yet</div>
             <div className="empty__sub">Put a look together from what's in your closet.</div>
-            <button
-              className="btn btn--primary"
-              style={{ maxWidth: 220, margin: '20px auto 0' }}
-              onClick={() => navigate('/build')}
-            >
+            <button className="btn btn--primary" style={{ maxWidth: 220, margin: '20px auto 0' }} onClick={newLook}>
               <Sparkle width={20} height={20} />
               Build a look
             </button>
@@ -42,26 +45,17 @@ export default function Outfits() {
         ) : (
           <div className="grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
             {outfits.map((o) => {
-              const url = o.photo_id ? photoUrls[o.photo_id] : null
               const count = (o.item_ids || []).length
               return (
                 <button
                   key={o.id}
                   className="card"
-                  style={{ position: 'relative' }}
                   onClick={() => navigate(`/outfit/${o.id}`)}
                 >
-                  {url ? (
-                    <img className="card__photo" src={url} alt={o.name} loading="lazy" />
-                  ) : (
-                    <div className="card__ph">
-                      <Layers width={30} height={30} />
-                    </div>
-                  )}
+                  <OutfitCollage outfit={o} />
                   <div className="card__body">
-                    <div className="card__title">{o.name}</div>
                     <div className="card__meta">
-                      {count} item{count === 1 ? '' : 's'} · worn {o.wear_count}×
+                      {count} piece{count === 1 ? '' : 's'} · worn {o.wear_count}×
                     </div>
                   </div>
                 </button>

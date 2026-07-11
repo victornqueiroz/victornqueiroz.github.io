@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
@@ -5,22 +6,45 @@ import { SLOTS, CATEGORY_SINGULAR } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Chevron, Hanger, Check } from '../components/Icons'
 
-// Reached from the Outfits tab. Every slot is optional; you just need at least
-// one piece before naming the look.
+// Reached from the Outfits tab (new) or from an outfit's "Edit pieces" (edit).
+// Every slot is optional; you just need at least one piece. Outfits have no
+// name, so saving happens straight from here — no naming step.
 export default function Build() {
   const navigate = useNavigate()
-  const { getItem, photoUrls } = useData()
-  const { selection, reset } = useBuild()
+  const { getItem, photoUrls, createOutfit, updateOutfit } = useData()
+  const { selection, editingId, reset } = useBuild()
+  const [saving, setSaving] = useState(false)
 
-  const chosen = Object.keys(selection).length
+  const itemIds = SLOTS.map((s) => selection[s.key]).filter(Boolean)
+  const chosen = itemIds.length
+
+  async function save() {
+    if (chosen === 0) return
+    setSaving(true)
+    try {
+      if (editingId) {
+        await updateOutfit(editingId, { item_ids: itemIds })
+        const id = editingId
+        reset()
+        navigate(`/outfit/${id}`)
+      } else {
+        const outfit = await createOutfit(itemIds)
+        reset()
+        navigate(`/outfit/${outfit.id}`, { replace: true })
+      }
+    } catch (err) {
+      alert('Could not save. ' + err.message)
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="screen">
       <TopBar
-        title="Build a look"
-        onBack={() => navigate('/')}
+        title={editingId ? 'Edit look' : 'Build a look'}
+        onBack={() => navigate(-1)}
         right={
-          chosen > 0 ? (
+          chosen > 0 && !editingId ? (
             <button className="chip" onClick={reset}>
               Clear
             </button>
@@ -45,14 +69,15 @@ export default function Build() {
               {item && url ? (
                 <img className="slot__thumb" src={url} alt="" />
               ) : (
-                <div className="slot__thumb slot__thumb--ph">{item ? <Hanger width={24} height={24} /> : '+'}</div>
+                <div className="slot__thumb slot__thumb--ph">
+                  {item ? <Hanger width={24} height={24} /> : '+'}
+                </div>
               )}
               <div className="slot__text">
                 <div className="slot__name">{slot.label}</div>
                 <div className="slot__val">
                   {item
-                    ? [item.color, item.formality].filter(Boolean).join(' · ') ||
-                      CATEGORY_SINGULAR[item.category]
+                    ? (item.formality || []).join(' · ') || CATEGORY_SINGULAR[item.category]
                     : 'Tap to add'}
                 </div>
               </div>
@@ -63,13 +88,15 @@ export default function Build() {
       </div>
 
       <div className="actionbar">
-        <button
-          className="btn btn--primary"
-          disabled={chosen === 0}
-          onClick={() => navigate('/build/name')}
-        >
+        <button className="btn btn--primary" disabled={chosen === 0 || saving} onClick={save}>
           <Check width={20} height={20} />
-          {chosen === 0 ? 'Add at least one piece' : 'Name this look'}
+          {chosen === 0
+            ? 'Add at least one piece'
+            : saving
+              ? 'Saving…'
+              : editingId
+                ? 'Save changes'
+                : 'Save outfit'}
         </button>
       </div>
     </div>

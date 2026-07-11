@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, FORMALITY, SEASON } from '../data/constants'
+import { CATEGORIES, FORMALITY, SEASON, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Camera, Check } from '../components/Icons'
 import { processImage } from '../data/image'
@@ -18,9 +18,8 @@ export default function AddItem() {
   const [saving, setSaving] = useState(false)
 
   const [category, setCategory] = useState('top')
-  const [color, setColor] = useState('')
-  const [formality, setFormality] = useState('casual')
-  const [season, setSeason] = useState('all season')
+  const [formality, setFormality] = useState([])
+  const [season, setSeason] = useState([])
 
   async function onPick(e) {
     const f = e.target.files?.[0]
@@ -44,7 +43,7 @@ export default function AddItem() {
   async function save() {
     setSaving(true)
     try {
-      await addItem({ category, color, formality, season }, file)
+      await addItem({ category, formality, season }, file)
       if (preview) URL.revokeObjectURL(preview)
       navigate('/closet')
     } catch (err) {
@@ -105,23 +104,13 @@ export default function AddItem() {
         </div>
 
         <div className="field">
-          <label className="field__label">Color</label>
-          <input
-            className="input"
-            placeholder="e.g. charcoal, cream"
-            value={color}
-            onChange={(e) => setColor(e.target.value)}
-          />
-        </div>
-
-        <div className="field">
-          <label className="field__label">Formality</label>
+          <label className="field__label">Formality · pick any</label>
           <div className="optionrow">
             {FORMALITY.map((f) => (
               <button
                 key={f}
-                className={'option' + (formality === f ? ' option--active' : '')}
-                onClick={() => setFormality(f)}
+                className={'option' + (formality.includes(f) ? ' option--active' : '')}
+                onClick={() => setFormality((prev) => toggleTag(prev, f))}
               >
                 {f}
               </button>
@@ -130,13 +119,13 @@ export default function AddItem() {
         </div>
 
         <div className="field">
-          <label className="field__label">Season</label>
+          <label className="field__label">Season · pick any</label>
           <div className="optionrow">
             {SEASON.map((s) => (
               <button
                 key={s}
-                className={'option' + (season === s ? ' option--active' : '')}
-                onClick={() => setSeason(s)}
+                className={'option' + (season.includes(s) ? ' option--active' : '')}
+                onClick={() => setSeason((prev) => toggleTag(prev, s))}
               >
                 {s}
               </button>
