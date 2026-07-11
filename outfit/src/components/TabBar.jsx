@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom'
-import { Hanger, Layers } from './Icons'
+import { Hanger, Layers, Wash } from './Icons'
 
-// Two top-level tabs: Outfits is the home/main tab, Closet is the wardrobe.
-// Building an outfit lives inside the Outfits tab, not as its own tab.
+// Top-level tabs: Outfits is the home/main tab, Closet is the wardrobe, Laundry
+// lists items sent to the wash. Building an outfit lives inside Outfits.
 const tabs = [
   { to: '/', label: 'Outfits', Icon: Layers, end: true },
   { to: '/closet', label: 'Closet', Icon: Hanger, end: false },
+  { to: '/laundry', label: 'Laundry', Icon: Wash, end: false },
 ]
 
 export default function TabBar() {

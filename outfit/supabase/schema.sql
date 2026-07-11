@@ -5,7 +5,7 @@ create table if not exists items (
   -- Tags are multi-select. Empty season array means "all season".
   formality text[] not null default '{}',
   season text[] not null default '{}',
-  status text not null default 'clean' check (status in ('clean','dirty')),
+  status text not null default 'clean' check (status in ('clean','laundry')),
   wear_count int not null default 0,
   last_worn date,
   photo_url text,
@@ -27,11 +27,11 @@ create table if not exists outfit_items (
   primary key (outfit_id, item_id)
 );
 
--- "Wore it today": bump the outfit + all linked items and mark them dirty.
+-- "Wore it today": bump the outfit + all linked items (does not send to laundry).
 create or replace function wear_outfit(p_outfit uuid) returns void as $$
 begin
   update outfits set wear_count = wear_count + 1, last_worn = current_date where id = p_outfit;
-  update items set wear_count = wear_count + 1, last_worn = current_date, status = 'dirty'
+  update items set wear_count = wear_count + 1, last_worn = current_date
   where id in (select item_id from outfit_items where outfit_id = p_outfit);
 end;
 $$ language plpgsql;

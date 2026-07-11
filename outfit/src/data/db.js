@@ -165,7 +165,8 @@ export async function deleteOutfit(id) {
   await db.delete('outfits', id)
 }
 
-// "Wore it today": bump the outfit + every linked item, and mark items dirty.
+// "Wore it today": bump wear_count + last_worn on the outfit and every linked
+// item. Items are NOT sent to laundry automatically — that stays a manual call.
 export async function wearOutfit(id) {
   const db = await dbPromise
   const outfit = await db.get('outfits', id)
@@ -183,7 +184,6 @@ export async function wearOutfit(id) {
       ...item,
       wear_count: item.wear_count + 1,
       last_worn: d,
-      status: 'dirty',
     })
   }
 }

@@ -24,11 +24,11 @@ export default function ItemDetail() {
   }
 
   const url = item.photo_id ? photoUrls[item.photo_id] : null
-  const isDirty = item.status === 'dirty'
+  const isLaundry = item.status === 'laundry'
   const tags = [...(item.formality || []), ...(item.season || [])]
 
   async function toggleLaundry() {
-    await updateItem(id, { status: isDirty ? 'clean' : 'dirty' })
+    await updateItem(id, { status: isLaundry ? 'clean' : 'laundry' })
   }
 
   function addToOutfit() {
@@ -58,7 +58,7 @@ export default function ItemDetail() {
         </button>
 
         <h1 className="detail-title" style={{ marginTop: 16 }}>
-          <span className={'dot ' + (isDirty ? 'dot--dirty' : 'dot--clean')} />
+          <span className={'dot ' + (isLaundry ? 'dot--laundry' : 'dot--clean')} />
           {CATEGORY_SINGULAR[item.category]}
         </h1>
 
@@ -82,8 +82,8 @@ export default function ItemDetail() {
 
         <div className="actions">
           <button className="btn btn--primary" onClick={toggleLaundry}>
-            {isDirty ? <Check width={20} height={20} /> : <Wash width={20} height={20} />}
-            {isDirty ? 'Back to clean' : 'Laundry'}
+            {isLaundry ? <Check width={20} height={20} /> : <Wash width={20} height={20} />}
+            {isLaundry ? 'Back to clean' : 'Send to laundry'}
           </button>
           <button className="btn btn--ghost" onClick={addToOutfit}>
             <Sparkle width={20} height={20} />

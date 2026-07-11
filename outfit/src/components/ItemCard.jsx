@@ -11,7 +11,7 @@ export default function ItemCard({ item, onClick }) {
 
   return (
     <button className="card" onClick={onClick} style={{ position: 'relative' }}>
-      {item.status === 'dirty' && <span className="badge badge--dirty">Dirty</span>}
+      {item.status === 'laundry' && <span className="badge badge--laundry">Laundry</span>}
       {url ? (
         <img className="card__photo" src={url} alt={item.category} loading="lazy" />
       ) : (
@@ -21,7 +21,7 @@ export default function ItemCard({ item, onClick }) {
       )}
       <div className="card__body">
         <div className="card__title">
-          <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
+          <span className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')} />
           {CATEGORY_SINGULAR[item.category]}
         </div>
         <div className="card__meta">{meta || 'No tags'}</div>

@@ -10,7 +10,7 @@
   --gold: #b98d1e;
   --danger: #b3402f;
   --clean: #3f7d5b;
-  --dirty: #c08a2d;
+  --laundry: #c08a2d;
   --radius: 18px;
   --radius-sm: 12px;
   --tab-h: 64px;
@@ -366,8 +366,8 @@ select {
 .dot--clean {
   background: var(--clean);
 }
-.dot--dirty {
-  background: var(--dirty);
+.dot--laundry {
+  background: var(--laundry);
 }
 
 .badge {
@@ -383,7 +383,7 @@ select {
   color: #fff;
   backdrop-filter: blur(4px);
 }
-.badge--dirty {
+.badge--laundry {
   background: rgba(192, 138, 45, 0.95);
 }
 

@@ -31,7 +31,7 @@ export default function OutfitDetail() {
 
   async function wore() {
     await wearOutfit(id)
-    setToast('Logged — items marked dirty')
+    setToast('Logged — wore it today')
     setTimeout(() => setToast(null), 1800)
   }
 
@@ -92,7 +92,7 @@ export default function OutfitDetail() {
                     {(item.formality || []).join(' · ') || '—'}
                   </div>
                 </div>
-                <span className={'dot ' + (item.status === 'dirty' ? 'dot--dirty' : 'dot--clean')} />
+                <span className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')} />
               </button>
             ) : (
               <div key={iid} className="itemline itemline--gone">

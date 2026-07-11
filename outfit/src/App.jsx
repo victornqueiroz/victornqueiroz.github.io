@@ -3,6 +3,7 @@ import { useData } from './data/DataContext'
 import { useBuild } from './build/BuildContext'
 import Outfits from './screens/Outfits'
 import Closet from './screens/Closet'
+import Laundry from './screens/Laundry'
 import AddItem from './screens/AddItem'
 import ItemDetail from './screens/ItemDetail'
 import EditItem from './screens/EditItem'
@@ -25,7 +26,7 @@ export default function App() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const topLevel = location.pathname === '/' || location.pathname === '/closet'
+  const topLevel = ['/', '/closet', '/laundry'].includes(location.pathname)
   const fab = FAB_ACTION[location.pathname]
 
   function onFab() {
@@ -45,6 +46,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Outfits />} />
             <Route path="/closet" element={<Closet />} />
+            <Route path="/laundry" element={<Laundry />} />
             <Route path="/add-item" element={<AddItem />} />
             <Route path="/item/:id" element={<ItemDetail />} />
             <Route path="/item/:id/edit" element={<EditItem />} />
