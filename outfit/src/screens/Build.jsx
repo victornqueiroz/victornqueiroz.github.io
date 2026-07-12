@@ -4,18 +4,19 @@ import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { SLOTS, CATEGORY_SINGULAR } from '../data/constants'
 import TopBar from '../components/TopBar'
-import { Chevron, Hanger, Check } from '../components/Icons'
+import { Chevron, Hanger, Check, Plus, X } from '../components/Icons'
 
 // Reached from the Outfits tab (new) or from an outfit's "Edit pieces" (edit).
-// Every slot is optional; you just need at least one piece. Outfits have no
-// name, so saving happens straight from here — no naming step.
+// The five standard slots are optional; "Add another item" appends extra pieces
+// of any type, so a look can hold two tops, several accessories, etc.
 export default function Build() {
   const navigate = useNavigate()
   const { getItem, photoUrls, createOutfit, updateOutfit } = useData()
-  const { selection, editingId, reset } = useBuild()
+  const { slots, extras, editingId, reset, removeExtra } = useBuild()
   const [saving, setSaving] = useState(false)
 
-  const itemIds = SLOTS.map((s) => selection[s.key]).filter(Boolean)
+  const slotIds = SLOTS.map((s) => slots[s.key]).filter(Boolean)
+  const itemIds = [...slotIds, ...extras]
   const chosen = itemIds.length
 
   async function save() {
@@ -38,6 +39,44 @@ export default function Build() {
     }
   }
 
+  function renderPiece(item, { onRemove } = {}) {
+    const url = item?.photo_id ? photoUrls[item.photo_id] : null
+    return (
+      <>
+        {item && url ? (
+          <img className="slot__thumb" src={url} alt="" />
+        ) : (
+          <div className="slot__thumb slot__thumb--ph">
+            {item ? <Hanger width={24} height={24} /> : '+'}
+          </div>
+        )}
+        <div className="slot__text">
+          <div className="slot__name">
+            {item ? CATEGORY_SINGULAR[item.category] : ''}
+          </div>
+          <div className="slot__val">
+            {item ? (item.formality || []).join(' · ') || 'No tags' : 'Tap to add'}
+          </div>
+        </div>
+        {onRemove ? (
+          <span
+            className="iconbtn"
+            role="button"
+            aria-label="Remove"
+            onClick={(e) => {
+              e.stopPropagation()
+              onRemove()
+            }}
+          >
+            <X width={20} height={20} />
+          </span>
+        ) : (
+          <Chevron className="slot__chevron" width={20} height={20} />
+        )}
+      </>
+    )
+  }
+
   return (
     <div className="screen">
       <TopBar
@@ -58,33 +97,47 @@ export default function Build() {
         </p>
 
         {SLOTS.map((slot) => {
-          const item = selection[slot.key] ? getItem(selection[slot.key]) : null
-          const url = item?.photo_id ? photoUrls[item.photo_id] : null
+          const item = slots[slot.key] ? getItem(slots[slot.key]) : null
           return (
             <button
               key={slot.key}
               className="slot"
               onClick={() => navigate(`/build/pick/${slot.key}`)}
             >
-              {item && url ? (
-                <img className="slot__thumb" src={url} alt="" />
+              {/* Standard slots keep their fixed label when empty. */}
+              {item ? (
+                renderPiece(item)
               ) : (
-                <div className="slot__thumb slot__thumb--ph">
-                  {item ? <Hanger width={24} height={24} /> : '+'}
-                </div>
+                <>
+                  <div className="slot__thumb slot__thumb--ph">+</div>
+                  <div className="slot__text">
+                    <div className="slot__name">{slot.label}</div>
+                    <div className="slot__val">Tap to add</div>
+                  </div>
+                  <Chevron className="slot__chevron" width={20} height={20} />
+                </>
               )}
-              <div className="slot__text">
-                <div className="slot__name">{slot.label}</div>
-                <div className="slot__val">
-                  {item
-                    ? (item.formality || []).join(' · ') || CATEGORY_SINGULAR[item.category]
-                    : 'Tap to add'}
-                </div>
-              </div>
-              <Chevron className="slot__chevron" width={20} height={20} />
             </button>
           )
         })}
+
+        {extras.map((id, idx) => {
+          const item = getItem(id)
+          return (
+            <div key={`extra-${idx}`} className="slot">
+              {renderPiece(item, { onRemove: () => removeExtra(idx) })}
+            </div>
+          )
+        })}
+
+        <button
+          className="btn btn--ghost"
+          style={{ marginTop: 4 }}
+          onClick={() => navigate('/build/pick/extra')}
+        >
+          <Plus width={20} height={20} />
+          Add another item
+        </button>
       </div>
 
       <div className="actionbar">

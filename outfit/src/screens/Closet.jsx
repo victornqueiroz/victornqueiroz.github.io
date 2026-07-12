@@ -9,7 +9,7 @@ import { Hanger } from '../components/Icons'
 export default function Closet() {
   const { items } = useData()
   const navigate = useNavigate()
-  const [season, setSeason] = useState('all')
+  const [season, setSeason] = useState(null)
 
   const byCategory = useMemo(() => {
     const inSeason = items.filter((i) => matchesSeason(i, season))
@@ -32,7 +32,7 @@ export default function Closet() {
           <button
             key={s.key}
             className={'chip' + (season === s.key ? ' chip--active' : '')}
-            onClick={() => setSeason(s.key)}
+            onClick={() => setSeason((cur) => (cur === s.key ? null : s.key))}
           >
             {s.label}
           </button>

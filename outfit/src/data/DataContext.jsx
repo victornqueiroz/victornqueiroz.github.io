@@ -63,6 +63,14 @@ export function DataProvider({ children }) {
     [refresh, refreshPhotos],
   )
 
+  const setItemsStatus = useCallback(
+    async (ids, status) => {
+      await db.setItemsStatus(ids, status)
+      await refresh()
+    },
+    [refresh],
+  )
+
   const createOutfit = useCallback(
     async (itemIds) => {
       const outfit = await db.createOutfit(itemIds)
@@ -106,6 +114,7 @@ export function DataProvider({ children }) {
     addItem,
     updateItem,
     deleteItem,
+    setItemsStatus,
     createOutfit,
     updateOutfit,
     deleteOutfit,

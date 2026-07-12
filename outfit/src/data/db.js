@@ -105,6 +105,18 @@ export async function updateItem(id, patch) {
   return next
 }
 
+// Set the same status on many items in one transaction (used to return a
+// batch of laundry items to the closet).
+export async function setItemsStatus(ids, status) {
+  const db = await dbPromise
+  const tx = db.transaction('items', 'readwrite')
+  for (const id of ids) {
+    const item = await tx.store.get(id)
+    if (item) await tx.store.put({ ...item, status })
+  }
+  await tx.done
+}
+
 export async function deleteItem(id) {
   const db = await dbPromise
   const item = await db.get('items', id)

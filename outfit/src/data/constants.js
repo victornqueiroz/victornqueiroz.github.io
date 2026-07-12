@@ -20,19 +20,21 @@ export const CATEGORY_SINGULAR = {
 export const FORMALITY = ['casual', 'smart', 'formal']
 export const SEASON = ['spring', 'summer', 'autumn', 'winter']
 
-// Top-of-Closet season filter.
+// Top-of-Closet season filter. No "all" chip — when nothing is selected
+// (filter is null) every item shows.
 export const SEASON_FILTERS = [
-  { key: 'all', label: 'All' },
   { key: 'spring', label: 'Spring' },
   { key: 'summer', label: 'Summer' },
   { key: 'autumn', label: 'Autumn' },
   { key: 'winter', label: 'Winter' },
 ]
 
-// An item with no season tags counts as all-season (shows under every filter).
+// With no active filter every item shows; an item with no season tags counts
+// as all-season (shows under every filter).
 export function matchesSeason(item, filter) {
+  if (!filter) return true
   const seasons = item.season || []
-  return filter === 'all' || seasons.length === 0 || seasons.includes(filter)
+  return seasons.length === 0 || seasons.includes(filter)
 }
 
 // Toggle a value in a tag array (used by the add/edit multi-selects).

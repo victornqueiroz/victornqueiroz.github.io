@@ -11,19 +11,22 @@ export default function SlotPicker() {
   const { slot } = useParams()
   const navigate = useNavigate()
   const { items } = useData()
-  const { selection, setSlot, clearSlot } = useBuild()
+  const { slots, extras, setSlot, clearSlot, addExtra } = useBuild()
 
+  const isExtra = slot === 'extra'
   const slotDef = SLOTS.find((s) => s.key === slot)
-  // Only clean items in this category are pickable.
-  const options = useMemo(
-    () =>
-      slotDef
-        ? items.filter((i) => i.category === slotDef.category && i.status === 'clean')
-        : [],
-    [items, slotDef],
-  )
 
-  if (!slotDef) {
+  const options = useMemo(() => {
+    const clean = items.filter((i) => i.status === 'clean')
+    if (isExtra) {
+      // Any clean item, excluding pieces already in the look.
+      const used = new Set([...Object.values(slots), ...extras])
+      return clean.filter((i) => !used.has(i.id))
+    }
+    return slotDef ? clean.filter((i) => i.category === slotDef.category) : []
+  }, [items, isExtra, slotDef, slots, extras])
+
+  if (!isExtra && !slotDef) {
     return (
       <div className="screen">
         <TopBar title="Pick" />
@@ -32,16 +35,22 @@ export default function SlotPicker() {
   }
 
   function pick(itemId) {
-    setSlot(slot, itemId)
+    if (isExtra) addExtra(itemId)
+    else setSlot(slot, itemId)
     navigate('/build')
   }
+
+  const title = isExtra ? 'Add a piece' : `Pick ${slotDef.label}`
+  const emptyLabel = isExtra
+    ? 'No more clean items'
+    : `No clean ${CATEGORY_SINGULAR[slotDef.category]} items`
 
   return (
     <div className="screen">
       <TopBar
-        title={`Pick ${slotDef.label}`}
+        title={title}
         right={
-          selection[slot] ? (
+          !isExtra && slots[slot] ? (
             <button
               className="chip"
               onClick={() => {
@@ -61,7 +70,7 @@ export default function SlotPicker() {
             <div className="empty__icon">
               <Hanger width={44} height={44} />
             </div>
-            <div className="empty__title">No clean {CATEGORY_SINGULAR[slotDef.category]} items</div>
+            <div className="empty__title">{emptyLabel}</div>
             <div className="empty__sub">Add one, or mark something clean in your closet.</div>
           </div>
         ) : (

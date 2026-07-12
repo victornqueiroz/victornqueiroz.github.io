@@ -1,17 +1,29 @@
 import { useData } from '../data/DataContext'
 import { CATEGORY_SINGULAR } from '../data/constants'
-import { Hanger } from './Icons'
+import { Hanger, Check } from './Icons'
 
 // A single closet item tile. `onClick` overrides the default navigate-to-detail
-// (used by the slot picker for selection instead).
-export default function ItemCard({ item, onClick }) {
+// (used by the slot picker and laundry selection instead). When `selected` is
+// set the tile shows a check and a ring.
+export default function ItemCard({ item, onClick, selected }) {
   const { photoUrls } = useData()
   const url = item.photo_id ? photoUrls[item.photo_id] : null
   const meta = [...(item.formality || []), ...(item.season || [])].join(' · ')
 
   return (
-    <button className="card" onClick={onClick} style={{ position: 'relative' }}>
-      {item.status === 'laundry' && <span className="badge badge--laundry">Laundry</span>}
+    <button
+      className={'card' + (selected ? ' card--selected' : '')}
+      onClick={onClick}
+      style={{ position: 'relative' }}
+    >
+      {selected && (
+        <span className="card__check">
+          <Check width={16} height={16} />
+        </span>
+      )}
+      {!selected && item.status === 'laundry' && (
+        <span className="badge badge--laundry">Laundry</span>
+      )}
       {url ? (
         <img className="card__photo" src={url} alt={item.category} loading="lazy" />
       ) : (

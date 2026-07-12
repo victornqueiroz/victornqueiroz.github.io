@@ -43,7 +43,7 @@ export default function Outfits() {
             </button>
           </div>
         ) : (
-          <div className="grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="grid">
             {outfits.map((o) => {
               const count = (o.item_ids || []).length
               return (

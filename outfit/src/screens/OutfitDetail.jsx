@@ -36,12 +36,16 @@ export default function OutfitDetail() {
   }
 
   function editPieces() {
-    // Seed the builder with this outfit's pieces (slot === category), in edit mode.
+    // Seed the builder with this outfit's pieces. The first of each category
+    // fills its standard slot; any additional pieces become extras.
     const slotMap = {}
+    const extras = []
     for (const { id: iid, item } of items) {
-      if (item) slotMap[item.category] = iid
+      if (!item) continue
+      if (!slotMap[item.category]) slotMap[item.category] = iid
+      else extras.push(iid)
     }
-    loadForEdit(id, slotMap)
+    loadForEdit(id, { slots: slotMap, extras })
     navigate('/build')
   }
 
