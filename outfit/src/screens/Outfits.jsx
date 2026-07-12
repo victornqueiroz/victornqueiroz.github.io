@@ -106,7 +106,7 @@ export default function Outfits() {
                   className="outfit-slide"
                   onClick={() => navigate(`/outfit/${o.id}`)}
                 >
-                  <OutfitCollage outfit={o} />
+                  <OutfitCollage outfit={o} column />
                   <div className="outfit-slide__scrim" />
                   <div className="outfit-slide__tags">
                     {outfitLabels(o, outfits).map((label) => (

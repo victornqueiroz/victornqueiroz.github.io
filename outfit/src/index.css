@@ -354,6 +354,10 @@ select {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
 }
+/* One column, one row per item (grid-template-rows set inline). */
+.collage--column {
+  grid-template-columns: 1fr;
+}
 .collage__cell {
   position: relative;
   background: var(--surface-2);

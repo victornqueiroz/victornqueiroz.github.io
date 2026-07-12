@@ -4,8 +4,8 @@ import { Hanger, Check } from './Icons'
 
 // A single closet item tile. `onClick` overrides the default navigate-to-detail
 // (used by the slot picker and laundry selection instead). When `selected` is
-// set the tile shows a check and a ring.
-export default function ItemCard({ item, onClick, selected }) {
+// set the tile shows a check and a ring. `photoOnly` hides the tags/description.
+export default function ItemCard({ item, onClick, selected, photoOnly }) {
   const { photoUrls } = useData()
   const url = item.photo_id ? photoUrls[item.photo_id] : null
   const meta = [...(item.formality || []), ...(item.season || []), ...(item.extras || [])].join(
@@ -33,13 +33,17 @@ export default function ItemCard({ item, onClick, selected }) {
           <Hanger width={30} height={30} />
         </div>
       )}
-      <div className="card__body">
-        <div className="card__title">
-          <span className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')} />
-          {CATEGORY_SINGULAR[item.category]}
+      {!photoOnly && (
+        <div className="card__body">
+          <div className="card__title">
+            <span
+              className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')}
+            />
+            {CATEGORY_SINGULAR[item.category]}
+          </div>
+          <div className="card__meta">{meta || 'No tags'}</div>
         </div>
-        <div className="card__meta">{meta || 'No tags'}</div>
-      </div>
+      )}
     </button>
   )
 }
