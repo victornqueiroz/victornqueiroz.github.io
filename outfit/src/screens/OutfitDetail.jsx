@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
-import { outfitLabel } from '../data/constants'
+import { outfitLabels } from '../data/constants'
 import OutfitCollage from '../components/OutfitCollage'
 import TopBar from '../components/TopBar'
 import { Trash, Pencil } from '../components/Icons'
@@ -37,7 +37,7 @@ export default function OutfitDetail() {
       if (!slotMap[item.category]) slotMap[item.category] = iid
       else extras.push(iid)
     }
-    loadForEdit(id, { slots: slotMap, extras, tag: outfit.tag })
+    loadForEdit(id, { slots: slotMap, extras, tags: outfit.tags })
     navigate('/build')
   }
 
@@ -47,12 +47,22 @@ export default function OutfitDetail() {
     navigate('/')
   }
 
+  const labels = outfitLabels(outfit, outfits)
+
   return (
     <div className="screen">
-      <TopBar title={outfitLabel(outfit, outfits)} onBack={() => navigate('/')} />
+      <TopBar title="Outfit" onBack={() => navigate('/')} />
 
       <div className="detail-body">
         <OutfitCollage outfit={outfit} className="collage--detail" />
+
+        <div className="pill-row">
+          {labels.map((label) => (
+            <span className="tag" key={label}>
+              {label}
+            </span>
+          ))}
+        </div>
 
         <div className="actions">
           <button className="btn btn--ghost" onClick={editPieces}>

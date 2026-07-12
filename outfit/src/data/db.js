@@ -129,10 +129,16 @@ export async function deleteItem(id) {
 
 // --- outfits ------------------------------------------------------------
 
+// Coerce older single-value `tag` into the current multi-tag `tags` array.
+function normalizeOutfit(o) {
+  const tags = Array.isArray(o.tags) ? o.tags : o.tag ? [o.tag] : []
+  return { ...o, tags }
+}
+
 export async function getOutfits() {
   const db = await dbPromise
   const all = await db.getAll('outfits')
-  return all.sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+  return all.map(normalizeOutfit).sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
 }
 
 // Outfits have no user-entered name and no fit photo — the thumbnail is a
@@ -142,11 +148,11 @@ function autoName() {
   return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export async function createOutfit(itemIds, tag) {
+export async function createOutfit(itemIds, tags) {
   const outfit = {
     id: uid(),
     name: autoName(),
-    tag: tag || null,
+    tags: tags || [],
     item_ids: itemIds,
     photo_id: null,
     created_at: new Date().toISOString(),

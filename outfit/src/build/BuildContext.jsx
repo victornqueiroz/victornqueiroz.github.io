@@ -10,7 +10,7 @@ const BuildContext = createContext(null)
 export function BuildProvider({ children }) {
   const [slots, setSlots] = useState({})
   const [extras, setExtras] = useState([])
-  const [tag, setTag] = useState(null)
+  const [tags, setTags] = useState([])
   const [editingId, setEditingId] = useState(null)
 
   const setSlot = useCallback((slot, itemId) => {
@@ -36,7 +36,7 @@ export function BuildProvider({ children }) {
   const reset = useCallback(() => {
     setSlots({})
     setExtras([])
-    setTag(null)
+    setTags([])
     setEditingId(null)
   }, [])
 
@@ -44,15 +44,15 @@ export function BuildProvider({ children }) {
   const startNew = useCallback((seedSlots) => {
     setSlots(seedSlots || {})
     setExtras([])
-    setTag(null)
+    setTags([])
     setEditingId(null)
   }, [])
 
   // Load an existing outfit's pieces for editing.
-  const loadForEdit = useCallback((outfitId, { slots: s, extras: e, tag: t }) => {
+  const loadForEdit = useCallback((outfitId, { slots: s, extras: e, tags: t }) => {
     setSlots(s || {})
     setExtras(e || [])
-    setTag(t || null)
+    setTags(t || [])
     setEditingId(outfitId)
   }, [])
 
@@ -61,13 +61,13 @@ export function BuildProvider({ children }) {
       value={{
         slots,
         extras,
-        tag,
+        tags,
         editingId,
         setSlot,
         clearSlot,
         addExtra,
         removeExtra,
-        setTag,
+        setTags,
         reset,
         startNew,
         loadForEdit,

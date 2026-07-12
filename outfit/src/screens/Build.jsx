@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
-import { SLOTS, CATEGORY_SINGULAR, OUTFIT_TAGS } from '../data/constants'
+import { SLOTS, CATEGORY_SINGULAR, OUTFIT_TAGS, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Chevron, Hanger, Check, Plus, X } from '../components/Icons'
 
@@ -12,7 +12,7 @@ import { Chevron, Hanger, Check, Plus, X } from '../components/Icons'
 export default function Build() {
   const navigate = useNavigate()
   const { getItem, photoUrls, createOutfit, updateOutfit } = useData()
-  const { slots, extras, tag, editingId, reset, removeExtra, setTag } = useBuild()
+  const { slots, extras, tags, editingId, reset, removeExtra, setTags } = useBuild()
   const [saving, setSaving] = useState(false)
 
   const slotIds = SLOTS.map((s) => slots[s.key]).filter(Boolean)
@@ -24,12 +24,12 @@ export default function Build() {
     setSaving(true)
     try {
       if (editingId) {
-        await updateOutfit(editingId, { item_ids: itemIds, tag: tag || null })
+        await updateOutfit(editingId, { item_ids: itemIds, tags })
         const id = editingId
         reset()
         navigate(`/outfit/${id}`)
       } else {
-        const outfit = await createOutfit(itemIds, tag)
+        const outfit = await createOutfit(itemIds, tags)
         reset()
         navigate(`/outfit/${outfit.id}`, { replace: true })
       }
@@ -93,13 +93,13 @@ export default function Build() {
 
       <div className="content" style={{ paddingBottom: 24 }}>
         <div className="field" style={{ marginTop: 4 }}>
-          <label className="field__label">Occasion</label>
+          <label className="field__label">Occasion · pick any</label>
           <div className="optionrow">
             {OUTFIT_TAGS.map((t) => (
               <button
                 key={t}
-                className={'option' + (tag === t ? ' option--active' : '')}
-                onClick={() => setTag(tag === t ? null : t)}
+                className={'option' + (tags.includes(t) ? ' option--active' : '')}
+                onClick={() => setTags((prev) => toggleTag(prev, t))}
               >
                 {t}
               </button>

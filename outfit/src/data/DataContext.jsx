@@ -72,8 +72,8 @@ export function DataProvider({ children }) {
   )
 
   const createOutfit = useCallback(
-    async (itemIds, tag) => {
-      const outfit = await db.createOutfit(itemIds, tag)
+    async (itemIds, tags) => {
+      const outfit = await db.createOutfit(itemIds, tags)
       await refresh()
       return outfit
     },
