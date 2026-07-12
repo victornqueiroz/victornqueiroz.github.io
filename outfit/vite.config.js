@@ -6,7 +6,11 @@ import { VitePWA } from 'vite-plugin-pwa'
 // but also works standalone. Base is relative so both work.
 export default defineConfig({
   base: './',
-  server: { port: Number(process.env.PORT) || 5173 },
+  // Fixed port so the dev origin never changes. IndexedDB is scoped per
+  // origin (host + port), so a stable port keeps your added items across
+  // rebuilds and restarts. strictPort makes Vite fail rather than silently
+  // drift to another port (which would look like a fresh, empty database).
+  server: { port: 5173, strictPort: true },
   plugins: [
     react(),
     VitePWA({
