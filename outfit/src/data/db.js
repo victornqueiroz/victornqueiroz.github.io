@@ -65,7 +65,8 @@ function normalizeItem(it) {
   if (Array.isArray(it.season)) season = it.season
   else if (!it.season || it.season === 'all season') season = []
   else season = [it.season]
-  return { ...it, formality, season }
+  const extras = Array.isArray(it.extras) ? it.extras : []
+  return { ...it, formality, season, extras }
 }
 
 export async function getItems() {
@@ -81,6 +82,7 @@ export async function addItem(fields, file) {
     category: fields.category,
     formality: fields.formality || [],
     season: fields.season || [],
+    extras: fields.extras || [],
     status: 'clean',
     photo_id,
     created_at: new Date().toISOString(),
@@ -140,10 +142,11 @@ function autoName() {
   return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export async function createOutfit(itemIds) {
+export async function createOutfit(itemIds, tag) {
   const outfit = {
     id: uid(),
     name: autoName(),
+    tag: tag || null,
     item_ids: itemIds,
     photo_id: null,
     created_at: new Date().toISOString(),

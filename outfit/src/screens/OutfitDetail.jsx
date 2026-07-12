@@ -1,15 +1,15 @@
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
-import { CATEGORY_SINGULAR } from '../data/constants'
+import { outfitLabel } from '../data/constants'
 import OutfitCollage from '../components/OutfitCollage'
 import TopBar from '../components/TopBar'
-import { Trash, Pencil, Hanger } from '../components/Icons'
+import { Trash, Pencil } from '../components/Icons'
 
 export default function OutfitDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getOutfit, getItem, photoUrls, deleteOutfit } = useData()
+  const { getOutfit, getItem, outfits, deleteOutfit } = useData()
   const { loadForEdit } = useBuild()
 
   const outfit = getOutfit(id)
@@ -37,7 +37,7 @@ export default function OutfitDetail() {
       if (!slotMap[item.category]) slotMap[item.category] = iid
       else extras.push(iid)
     }
-    loadForEdit(id, { slots: slotMap, extras })
+    loadForEdit(id, { slots: slotMap, extras, tag: outfit.tag })
     navigate('/build')
   }
 
@@ -49,48 +49,10 @@ export default function OutfitDetail() {
 
   return (
     <div className="screen">
-      <TopBar title="Outfit" onBack={() => navigate('/')} />
-
-      <OutfitCollage outfit={outfit} className="collage--hero" />
+      <TopBar title={outfitLabel(outfit, outfits)} onBack={() => navigate('/')} />
 
       <div className="detail-body">
-        <div className="section-label" style={{ marginTop: 4 }}>
-          Pieces
-        </div>
-        <div>
-          {items.map(({ id: iid, item }) =>
-            item ? (
-              <button key={iid} className="itemline" onClick={() => navigate(`/item/${iid}`)}>
-                {item.photo_id && photoUrls[item.photo_id] ? (
-                  <img className="itemline__thumb" src={photoUrls[item.photo_id]} alt="" />
-                ) : (
-                  <div
-                    className="itemline__thumb slot__thumb--ph"
-                    style={{ display: 'grid', placeItems: 'center' }}
-                  >
-                    <Hanger width={20} height={20} />
-                  </div>
-                )}
-                <div style={{ flex: 1 }}>
-                  <div className="itemline__name">{CATEGORY_SINGULAR[item.category]}</div>
-                  <div className="itemline__meta">
-                    {item.status === 'laundry'
-                      ? 'In laundry'
-                      : (item.formality || []).join(' · ') || '—'}
-                  </div>
-                </div>
-                <span
-                  className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')}
-                />
-              </button>
-            ) : (
-              <div key={iid} className="itemline itemline--gone">
-                <div className="itemline__thumb" />
-                <div className="itemline__name">Item removed</div>
-              </div>
-            ),
-          )}
-        </div>
+        <OutfitCollage outfit={outfit} className="collage--detail" />
 
         <div className="actions">
           <button className="btn btn--ghost" onClick={editPieces}>

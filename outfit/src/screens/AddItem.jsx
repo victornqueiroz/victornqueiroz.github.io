@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, FORMALITY, SEASON, toggleTag } from '../data/constants'
+import { CATEGORIES, FORMALITY, SEASON, EXTRAS, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Camera, Check } from '../components/Icons'
 import { processImage } from '../data/image'
@@ -20,6 +20,7 @@ export default function AddItem() {
   const [category, setCategory] = useState('top')
   const [formality, setFormality] = useState([])
   const [season, setSeason] = useState([])
+  const [extras, setExtras] = useState([])
 
   async function onPick(e) {
     const f = e.target.files?.[0]
@@ -43,7 +44,7 @@ export default function AddItem() {
   async function save() {
     setSaving(true)
     try {
-      await addItem({ category, formality, season }, file)
+      await addItem({ category, formality, season, extras }, file)
       if (preview) URL.revokeObjectURL(preview)
       navigate('/closet')
     } catch (err) {
@@ -74,7 +75,7 @@ export default function AddItem() {
             )}
           </button>
           <div className="photorow__text">
-            Add a photo — camera or library.
+            Choose a photo from your library.
             <br />
             HEIC welcome. Optional.
           </div>
@@ -82,7 +83,6 @@ export default function AddItem() {
             ref={fileRef}
             type="file"
             accept="image/*,.heic,.heif"
-            capture="environment"
             hidden
             onChange={onPick}
           />
@@ -128,6 +128,21 @@ export default function AddItem() {
                 onClick={() => setSeason((prev) => toggleTag(prev, s))}
               >
                 {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Extras · pick any</label>
+          <div className="optionrow">
+            {EXTRAS.map((e) => (
+              <button
+                key={e}
+                className={'option' + (extras.includes(e) ? ' option--active' : '')}
+                onClick={() => setExtras((prev) => toggleTag(prev, e))}
+              >
+                {e}
               </button>
             ))}
           </div>

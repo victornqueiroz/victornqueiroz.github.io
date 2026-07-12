@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, FORMALITY, SEASON, toggleTag } from '../data/constants'
+import { CATEGORIES, FORMALITY, SEASON, EXTRAS, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Check, Trash } from '../components/Icons'
 
@@ -16,6 +16,7 @@ export default function EditItem() {
   const [category, setCategory] = useState(item?.category ?? 'top')
   const [formality, setFormality] = useState(item?.formality ?? [])
   const [season, setSeason] = useState(item?.season ?? [])
+  const [extras, setExtras] = useState(item?.extras ?? [])
   const [saving, setSaving] = useState(false)
 
   if (!item) {
@@ -31,7 +32,7 @@ export default function EditItem() {
 
   async function save() {
     setSaving(true)
-    await updateItem(id, { category, formality, season })
+    await updateItem(id, { category, formality, season, extras })
     navigate(-1)
   }
 
@@ -86,6 +87,21 @@ export default function EditItem() {
                 onClick={() => setSeason((prev) => toggleTag(prev, s))}
               >
                 {s}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Extras · pick any</label>
+          <div className="optionrow">
+            {EXTRAS.map((e) => (
+              <button
+                key={e}
+                className={'option' + (extras.includes(e) ? ' option--active' : '')}
+                onClick={() => setExtras((prev) => toggleTag(prev, e))}
+              >
+                {e}
               </button>
             ))}
           </div>

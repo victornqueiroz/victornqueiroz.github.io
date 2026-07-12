@@ -7,7 +7,7 @@ const ICON = { sprout: Sprout, sun: Sun, leaf: Leaf, snowflake: Snowflake }
 // active season key (or null = show all); tapping the active chip clears it.
 export default function SeasonChips({ value, onChange }) {
   return (
-    <div className="chips">
+    <div className="season-row">
       {SEASON_FILTERS.map((s) => {
         const Icon = ICON[s.icon]
         const active = value === s.key

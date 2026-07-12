@@ -19,6 +19,26 @@ export const CATEGORY_SINGULAR = {
 // Tags are multi-select (an item can be several at once). No color tag.
 export const FORMALITY = ['casual', 'smart', 'formal']
 export const SEASON = ['spring', 'summer', 'autumn', 'winter']
+// Extra item attributes (weather / fabric).
+export const EXTRAS = ['rain', 'lightweight']
+
+// Occasion tag for an outfit (single-select). Drives the "Hangout #2" labels.
+export const OUTFIT_TAGS = ['work', 'date', 'hangout', 'tennis', 'gym']
+
+export function capitalize(s) {
+  return s ? s[0].toUpperCase() + s.slice(1) : s
+}
+
+// Display label like "Hangout #2": the occasion tag plus this outfit's position
+// (by creation order) among outfits sharing that tag.
+export function outfitLabel(outfit, outfits) {
+  const tag = outfit.tag || null
+  const group = outfits
+    .filter((o) => (o.tag || null) === tag)
+    .sort((a, b) => (a.created_at < b.created_at ? -1 : 1))
+  const num = group.findIndex((o) => o.id === outfit.id) + 1
+  return `${capitalize(tag || 'look')} #${num}`
+}
 
 // Season filter chips (used on both Closet and Outfits). No "all" chip — when
 // nothing is selected (filter is null) everything shows. Each carries an icon

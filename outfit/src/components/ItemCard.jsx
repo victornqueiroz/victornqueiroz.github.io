@@ -8,7 +8,9 @@ import { Hanger, Check } from './Icons'
 export default function ItemCard({ item, onClick, selected }) {
   const { photoUrls } = useData()
   const url = item.photo_id ? photoUrls[item.photo_id] : null
-  const meta = [...(item.formality || []), ...(item.season || [])].join(' · ')
+  const meta = [...(item.formality || []), ...(item.season || []), ...(item.extras || [])].join(
+    ' · ',
+  )
 
   return (
     <button

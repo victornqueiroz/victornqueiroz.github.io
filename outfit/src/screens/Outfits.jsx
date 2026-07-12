@@ -1,16 +1,18 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { outfitMatchesSeason } from '../data/constants'
+import { outfitMatchesSeason, outfitLabel, OUTFIT_TAGS } from '../data/constants'
 import OutfitCollage from '../components/OutfitCollage'
 import SeasonChips from '../components/SeasonChips'
 import { Layers, Sparkle, Check } from '../components/Icons'
 
-// Home / main tab. Outfits are shown as adaptive item collages — no names.
+// Home / main tab. Outfits are shown as adaptive item collages labelled by
+// their occasion tag and number (e.g. "Hangout #2").
 export default function Outfits() {
   const navigate = useNavigate()
   const { outfits, items } = useData()
   const [season, setSeason] = useState(null)
+  const [occasion, setOccasion] = useState(null)
   const [availableOnly, setAvailableOnly] = useState(false)
 
   const itemsById = useMemo(() => Object.fromEntries(items.map((i) => [i.id, i])), [items])
@@ -22,7 +24,6 @@ export default function Outfits() {
         return {
           outfit: o,
           its,
-          laundryCount: its.filter((i) => i.status === 'laundry').length,
           available: its.length > 0 && its.every((i) => i.status === 'clean'),
         }
       }),
@@ -30,7 +31,10 @@ export default function Outfits() {
   )
 
   const visible = decorated.filter(
-    (d) => outfitMatchesSeason(d.its, season) && (!availableOnly || d.available),
+    (d) =>
+      outfitMatchesSeason(d.its, season) &&
+      (!occasion || (d.outfit.tag || null) === occasion) &&
+      (!availableOnly || d.available),
   )
 
   return (
@@ -42,12 +46,23 @@ export default function Outfits() {
       <SeasonChips value={season} onChange={setSeason} />
       <div className="chips" style={{ paddingTop: 0 }}>
         <button
-          className={'chip chip--season' + (availableOnly ? ' chip--active' : '')}
+          className={'chip' + (availableOnly ? ' chip--active' : '')}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
           onClick={() => setAvailableOnly((v) => !v)}
         >
           <Check width={16} height={16} />
           Available
         </button>
+        {OUTFIT_TAGS.map((t) => (
+          <button
+            key={t}
+            className={'chip' + (occasion === t ? ' chip--active' : '')}
+            style={{ textTransform: 'capitalize' }}
+            onClick={() => setOccasion(occasion === t ? null : t)}
+          >
+            {t}
+          </button>
+        ))}
       </div>
 
       <div className="content content--pad-bottom">
@@ -74,14 +89,11 @@ export default function Outfits() {
           </div>
         ) : (
           <div className="grid">
-            {visible.map(({ outfit: o, its, laundryCount }) => (
+            {visible.map(({ outfit: o }) => (
               <button key={o.id} className="card" onClick={() => navigate(`/outfit/${o.id}`)}>
                 <OutfitCollage outfit={o} />
                 <div className="card__body">
-                  <div className="card__meta">
-                    {its.length} piece{its.length === 1 ? '' : 's'}
-                    {laundryCount > 0 && ` · ${laundryCount} in laundry`}
-                  </div>
+                  <div className="card__title">{outfitLabel(o, outfits)}</div>
                 </div>
               </button>
             ))}

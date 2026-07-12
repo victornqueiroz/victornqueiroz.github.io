@@ -89,15 +89,12 @@ select {
   #root {
     padding: 24px;
   }
+  /* Desktop: just constrain to a phone-sized screen, centered. No bezel. */
   .device {
     width: 393px;
     height: 852px;
     max-height: calc(100dvh - 48px);
-    border-radius: 48px;
-    box-shadow:
-      0 0 0 11px #0d0d0e,
-      0 0 0 13px #2a2a2d,
-      0 32px 80px rgba(0, 0, 0, 0.4);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.14);
   }
 }
 
@@ -246,6 +243,21 @@ select {
   transform: translateY(-1px);
 }
 
+/* All four season chips fit one row without horizontal scrolling. */
+.season-row {
+  display: flex;
+  gap: 6px;
+  padding: 8px 16px 10px;
+}
+.season-row .chip {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 4px;
+  gap: 4px;
+  font-size: 13px;
+  justify-content: center;
+}
+
 /* ---------- closet carousels ---------- */
 
 .row {
@@ -298,6 +310,15 @@ select {
 }
 .collage--hero {
   aspect-ratio: 4 / 5;
+}
+/* Compact collage for the outfit detail screen. */
+.collage--detail {
+  aspect-ratio: 4 / 5;
+  width: 58%;
+  max-width: 220px;
+  margin: 6px auto 4px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
 }
 /* Layouts that adapt to the number of pieces. */
 .collage--n1 {
