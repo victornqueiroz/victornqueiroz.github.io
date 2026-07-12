@@ -9,9 +9,20 @@ export default function OutfitCollage({ outfit, className = '' }) {
 
   const list = (outfit.item_ids || []).map((id) => items.find((i) => i.id === id)).filter(Boolean)
   const n = list.length
+  const cats = list.map((i) => i.category)
 
-  const cellItems = n === 0 ? [null] : n > 4 ? list.slice(0, 3) : list
-  const layout = 'collage--n' + Math.min(Math.max(n, 1), 4)
+  // A plain top + bottom look stacks vertically: top piece on top, bottom below.
+  const isTopBottom = n === 2 && cats.includes('top') && cats.includes('bottom')
+
+  let cellItems
+  let layout
+  if (isTopBottom) {
+    cellItems = [list.find((i) => i.category === 'top'), list.find((i) => i.category === 'bottom')]
+    layout = 'collage--stack'
+  } else {
+    cellItems = n === 0 ? [null] : n > 4 ? list.slice(0, 3) : list
+    layout = 'collage--n' + Math.min(Math.max(n, 1), 4)
+  }
 
   function cell(it, key) {
     const url = it?.photo_id ? photoUrls[it.photo_id] : null

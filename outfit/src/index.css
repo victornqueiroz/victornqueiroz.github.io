@@ -308,6 +308,11 @@ select {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr;
 }
+/* top + bottom look: top piece fills the top half, bottom the lower half */
+.collage--stack {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr 1fr;
+}
 .collage--n3 {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;

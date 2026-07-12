@@ -17,7 +17,7 @@ export default function OutfitDetail() {
   if (!outfit) {
     return (
       <div className="screen">
-        <TopBar title="Outfit" />
+        <TopBar title="Outfit" onBack={() => navigate('/')} />
         <div className="empty">
           <div className="empty__title">Outfit not found</div>
         </div>
@@ -49,7 +49,7 @@ export default function OutfitDetail() {
 
   return (
     <div className="screen">
-      <TopBar title="Outfit" />
+      <TopBar title="Outfit" onBack={() => navigate('/')} />
 
       <OutfitCollage outfit={outfit} className="collage--hero" />
 
