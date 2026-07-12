@@ -74,12 +74,6 @@ export default function ItemDetail() {
           )}
         </div>
 
-        {item.wear_count > 0 && (
-          <div className="subtle-note">
-            Worn {item.wear_count}× · last {item.last_worn}
-          </div>
-        )}
-
         <div className="actions">
           <button className="btn btn--primary" onClick={toggleLaundry}>
             {isLaundry ? <Check width={20} height={20} /> : <Wash width={20} height={20} />}

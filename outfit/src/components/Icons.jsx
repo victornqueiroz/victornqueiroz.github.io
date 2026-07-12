@@ -57,6 +57,30 @@ export const Sparkle = (p) => (
     <path d="M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6L12 4z" />
   </svg>
 )
+export const Sun = (p) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+  </svg>
+)
+export const Snowflake = (p) => (
+  <svg {...base} {...p}>
+    <path d="M12 2v20M4 7l8 4 8-4M4 17l8-4 8 4M9 4l3 2 3-2M9 20l3-2 3 2" />
+  </svg>
+)
+export const Leaf = (p) => (
+  <svg {...base} {...p}>
+    <path d="M4 20c0-8 6-14 16-14 0 10-6 15-16 14z" />
+    <path d="M4 20c3.5-4 7.5-6.5 12-7.5" />
+  </svg>
+)
+export const Sprout = (p) => (
+  <svg {...base} {...p}>
+    <path d="M12 21v-9" />
+    <path d="M12 13c-1-3.5-4-4.5-8-4 .5 4 3 5.5 8 4z" />
+    <path d="M12 11c.7-3 3-5 7-5-.3 3.5-2.5 5.5-7 5z" />
+  </svg>
+)
 export const X = (p) => (
   <svg {...base} {...p}>
     <path d="M6 6l12 12M18 6L6 18" />

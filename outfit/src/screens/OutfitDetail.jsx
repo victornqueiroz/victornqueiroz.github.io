@@ -1,18 +1,16 @@
-import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { CATEGORY_SINGULAR } from '../data/constants'
 import OutfitCollage from '../components/OutfitCollage'
 import TopBar from '../components/TopBar'
-import { Trash, Check, Pencil, Hanger } from '../components/Icons'
+import { Trash, Pencil, Hanger } from '../components/Icons'
 
 export default function OutfitDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getOutfit, getItem, photoUrls, wearOutfit, deleteOutfit } = useData()
+  const { getOutfit, getItem, photoUrls, deleteOutfit } = useData()
   const { loadForEdit } = useBuild()
-  const [toast, setToast] = useState(null)
 
   const outfit = getOutfit(id)
 
@@ -28,12 +26,6 @@ export default function OutfitDetail() {
   }
 
   const items = (outfit.item_ids || []).map((iid) => ({ id: iid, item: getItem(iid) }))
-
-  async function wore() {
-    await wearOutfit(id)
-    setToast('Logged — wore it today')
-    setTimeout(() => setToast(null), 1800)
-  }
 
   function editPieces() {
     // Seed the builder with this outfit's pieces. The first of each category
@@ -62,18 +54,7 @@ export default function OutfitDetail() {
       <OutfitCollage outfit={outfit} className="collage--hero" />
 
       <div className="detail-body">
-        <div className="stat-row" style={{ marginTop: 4 }}>
-          <div className="stat">
-            <div className="stat__num">{outfit.wear_count}</div>
-            <div className="stat__label">Times worn</div>
-          </div>
-          <div className="stat">
-            <div className="stat__num">{outfit.last_worn || '—'}</div>
-            <div className="stat__label">Last worn</div>
-          </div>
-        </div>
-
-        <div className="section-label" style={{ marginTop: 8 }}>
+        <div className="section-label" style={{ marginTop: 4 }}>
           Pieces
         </div>
         <div>
@@ -93,10 +74,14 @@ export default function OutfitDetail() {
                 <div style={{ flex: 1 }}>
                   <div className="itemline__name">{CATEGORY_SINGULAR[item.category]}</div>
                   <div className="itemline__meta">
-                    {(item.formality || []).join(' · ') || '—'}
+                    {item.status === 'laundry'
+                      ? 'In laundry'
+                      : (item.formality || []).join(' · ') || '—'}
                   </div>
                 </div>
-                <span className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')} />
+                <span
+                  className={'dot ' + (item.status === 'laundry' ? 'dot--laundry' : 'dot--clean')}
+                />
               </button>
             ) : (
               <div key={iid} className="itemline itemline--gone">
@@ -108,10 +93,6 @@ export default function OutfitDetail() {
         </div>
 
         <div className="actions">
-          <button className="btn btn--primary" onClick={wore}>
-            <Check width={20} height={20} />
-            Wore it today
-          </button>
           <button className="btn btn--ghost" onClick={editPieces}>
             <Pencil width={20} height={20} />
             Edit pieces
@@ -122,8 +103,6 @@ export default function OutfitDetail() {
           </button>
         </div>
       </div>
-
-      {toast && <div className="toast">{toast}</div>}
     </div>
   )
 }

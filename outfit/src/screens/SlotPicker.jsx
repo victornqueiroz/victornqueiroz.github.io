@@ -17,13 +17,13 @@ export default function SlotPicker() {
   const slotDef = SLOTS.find((s) => s.key === slot)
 
   const options = useMemo(() => {
-    const clean = items.filter((i) => i.status === 'clean')
+    // Availability (laundry vs clean) doesn't restrict building — show all.
     if (isExtra) {
-      // Any clean item, excluding pieces already in the look.
+      // Any item, excluding pieces already in the look.
       const used = new Set([...Object.values(slots), ...extras])
-      return clean.filter((i) => !used.has(i.id))
+      return items.filter((i) => !used.has(i.id))
     }
-    return slotDef ? clean.filter((i) => i.category === slotDef.category) : []
+    return slotDef ? items.filter((i) => i.category === slotDef.category) : []
   }, [items, isExtra, slotDef, slots, extras])
 
   if (!isExtra && !slotDef) {
@@ -42,8 +42,8 @@ export default function SlotPicker() {
 
   const title = isExtra ? 'Add a piece' : `Pick ${slotDef.label}`
   const emptyLabel = isExtra
-    ? 'No more clean items'
-    : `No clean ${CATEGORY_SINGULAR[slotDef.category]} items`
+    ? 'No more items'
+    : `No ${CATEGORY_SINGULAR[slotDef.category]} items yet`
 
   return (
     <div className="screen">
@@ -71,7 +71,7 @@ export default function SlotPicker() {
               <Hanger width={44} height={44} />
             </div>
             <div className="empty__title">{emptyLabel}</div>
-            <div className="empty__sub">Add one, or mark something clean in your closet.</div>
+            <div className="empty__sub">Add one to your closet first.</div>
           </div>
         ) : (
           <div className="grid">

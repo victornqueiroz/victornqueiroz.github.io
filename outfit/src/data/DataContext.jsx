@@ -96,14 +96,6 @@ export function DataProvider({ children }) {
     [refresh, refreshPhotos],
   )
 
-  const wearOutfit = useCallback(
-    async (id) => {
-      await db.wearOutfit(id)
-      await refresh()
-    },
-    [refresh],
-  )
-
   const value = {
     ready,
     items,
@@ -118,7 +110,6 @@ export function DataProvider({ children }) {
     createOutfit,
     updateOutfit,
     deleteOutfit,
-    wearOutfit,
   }
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>

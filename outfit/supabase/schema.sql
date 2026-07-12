@@ -6,8 +6,6 @@ create table if not exists items (
   formality text[] not null default '{}',
   season text[] not null default '{}',
   status text not null default 'clean' check (status in ('clean','laundry')),
-  wear_count int not null default 0,
-  last_worn date,
   photo_url text,
   created_at timestamptz default now()
 );
@@ -16,8 +14,6 @@ create table if not exists outfits (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   photo_url text,
-  wear_count int not null default 0,
-  last_worn date,
   created_at timestamptz default now()
 );
 
@@ -26,12 +22,3 @@ create table if not exists outfit_items (
   item_id uuid references items(id) on delete cascade,
   primary key (outfit_id, item_id)
 );
-
--- "Wore it today": bump the outfit + all linked items (does not send to laundry).
-create or replace function wear_outfit(p_outfit uuid) returns void as $$
-begin
-  update outfits set wear_count = wear_count + 1, last_worn = current_date where id = p_outfit;
-  update items set wear_count = wear_count + 1, last_worn = current_date
-  where id in (select item_id from outfit_items where outfit_id = p_outfit);
-end;
-$$ language plpgsql;

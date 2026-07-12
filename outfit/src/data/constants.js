@@ -20,13 +20,14 @@ export const CATEGORY_SINGULAR = {
 export const FORMALITY = ['casual', 'smart', 'formal']
 export const SEASON = ['spring', 'summer', 'autumn', 'winter']
 
-// Top-of-Closet season filter. No "all" chip — when nothing is selected
-// (filter is null) every item shows.
+// Season filter chips (used on both Closet and Outfits). No "all" chip — when
+// nothing is selected (filter is null) everything shows. Each carries an icon
+// key and an accent color for a more playful look.
 export const SEASON_FILTERS = [
-  { key: 'spring', label: 'Spring' },
-  { key: 'summer', label: 'Summer' },
-  { key: 'autumn', label: 'Autumn' },
-  { key: 'winter', label: 'Winter' },
+  { key: 'spring', label: 'Spring', icon: 'sprout', color: '#5b9d6b' },
+  { key: 'summer', label: 'Summer', icon: 'sun', color: '#dfa021' },
+  { key: 'autumn', label: 'Autumn', icon: 'leaf', color: '#c2703d' },
+  { key: 'winter', label: 'Winter', icon: 'snowflake', color: '#5f8fc4' },
 ]
 
 // With no active filter every item shows; an item with no season tags counts
@@ -35,6 +36,14 @@ export function matchesSeason(item, filter) {
   if (!filter) return true
   const seasons = item.season || []
   return seasons.length === 0 || seasons.includes(filter)
+}
+
+// An outfit suits a season when every one of its pieces could be worn then
+// (each item is all-season or tagged with that season).
+export function outfitMatchesSeason(items, filter) {
+  if (!filter) return true
+  if (items.length === 0) return false
+  return items.every((it) => matchesSeason(it, filter))
 }
 
 // Toggle a value in a tag array (used by the add/edit multi-selects).

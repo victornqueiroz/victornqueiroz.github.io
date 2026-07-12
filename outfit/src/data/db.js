@@ -15,10 +15,6 @@ function uid() {
   return (crypto.randomUUID && crypto.randomUUID()) || String(Date.now() + Math.random())
 }
 
-function today() {
-  return new Date().toISOString().slice(0, 10)
-}
-
 const dbPromise = openDB(DB_NAME, DB_VERSION, {
   upgrade(db) {
     if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' })
@@ -86,8 +82,6 @@ export async function addItem(fields, file) {
     formality: fields.formality || [],
     season: fields.season || [],
     status: 'clean',
-    wear_count: 0,
-    last_worn: null,
     photo_id,
     created_at: new Date().toISOString(),
   }
@@ -152,8 +146,6 @@ export async function createOutfit(itemIds) {
     name: autoName(),
     item_ids: itemIds,
     photo_id: null,
-    wear_count: 0,
-    last_worn: null,
     created_at: new Date().toISOString(),
   }
   const db = await dbPromise
@@ -175,27 +167,4 @@ export async function deleteOutfit(id) {
   const outfit = await db.get('outfits', id)
   if (outfit?.photo_id) await deletePhoto(outfit.photo_id)
   await db.delete('outfits', id)
-}
-
-// "Wore it today": bump wear_count + last_worn on the outfit and every linked
-// item. Items are NOT sent to laundry automatically — that stays a manual call.
-export async function wearOutfit(id) {
-  const db = await dbPromise
-  const outfit = await db.get('outfits', id)
-  if (!outfit) return
-  const d = today()
-  await db.put('outfits', {
-    ...outfit,
-    wear_count: outfit.wear_count + 1,
-    last_worn: d,
-  })
-  for (const itemId of outfit.item_ids || []) {
-    const item = await db.get('items', itemId)
-    if (!item) continue
-    await db.put('items', {
-      ...item,
-      wear_count: item.wear_count + 1,
-      last_worn: d,
-    })
-  }
 }

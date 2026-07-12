@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, SEASON_FILTERS, matchesSeason } from '../data/constants'
+import { CATEGORIES, matchesSeason } from '../data/constants'
 import ItemCard from '../components/ItemCard'
+import SeasonChips from '../components/SeasonChips'
 import { Hanger } from '../components/Icons'
 
 // Closet: one horizontal carousel per clothing type, with a season filter on top.
@@ -27,17 +28,7 @@ export default function Closet() {
         <span className="header__title">Closet</span>
       </div>
 
-      <div className="chips">
-        {SEASON_FILTERS.map((s) => (
-          <button
-            key={s.key}
-            className={'chip' + (season === s.key ? ' chip--active' : '')}
-            onClick={() => setSeason((cur) => (cur === s.key ? null : s.key))}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
+      <SeasonChips value={season} onChange={setSeason} />
 
       <div className="content content--pad-bottom" style={{ padding: '0 0 96px' }}>
         {!hasAny ? (

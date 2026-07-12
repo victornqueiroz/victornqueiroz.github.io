@@ -32,9 +32,11 @@ export default function Laundry() {
     }
   }
 
+  // With a selection, return just those. With none, return the whole laundry.
   async function returnToCloset() {
-    if (selected.length === 0) return
-    await setItemsStatus(selected, 'clean')
+    const ids = selected.length > 0 ? selected : laundry.map((i) => i.id)
+    if (ids.length === 0) return
+    await setItemsStatus(ids, 'clean')
     setSelected([])
     setSelectMode(false)
   }
@@ -50,12 +52,8 @@ export default function Laundry() {
           <button className="btn btn--ghost btn--sm" onClick={toggleMode}>
             {selectMode ? 'Cancel' : 'Select'}
           </button>
-          <button
-            className="btn btn--primary btn--sm"
-            disabled={selected.length === 0}
-            onClick={returnToCloset}
-          >
-            Return to closet{selected.length ? ` (${selected.length})` : ''}
+          <button className="btn btn--primary btn--sm" onClick={returnToCloset}>
+            {selected.length ? `Return to closet (${selected.length})` : 'Return all to closet'}
           </button>
         </div>
       )}
