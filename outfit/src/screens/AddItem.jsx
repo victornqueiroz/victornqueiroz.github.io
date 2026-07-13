@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, FORMALITY, SEASON, EXTRAS, toggleTag } from '../data/constants'
+import { CATEGORIES, FORMALITY, SEASON, EXTRAS, OUTFIT_TAGS, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Camera, Check } from '../components/Icons'
 import { processImage } from '../data/image'
@@ -21,6 +21,7 @@ export default function AddItem() {
   const [formality, setFormality] = useState([])
   const [season, setSeason] = useState([])
   const [extras, setExtras] = useState([])
+  const [occasions, setOccasions] = useState([])
 
   async function onPick(e) {
     const f = e.target.files?.[0]
@@ -44,7 +45,7 @@ export default function AddItem() {
   async function save() {
     setSaving(true)
     try {
-      await addItem({ category, formality, season, extras }, file)
+      await addItem({ category, formality, season, extras, occasions }, file)
       if (preview) URL.revokeObjectURL(preview)
       navigate('/closet')
     } catch (err) {
@@ -143,6 +144,21 @@ export default function AddItem() {
                 onClick={() => setExtras((prev) => toggleTag(prev, e))}
               >
                 {e}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Occasion · pick any</label>
+          <div className="optionrow">
+            {OUTFIT_TAGS.map((o) => (
+              <button
+                key={o}
+                className={'option' + (occasions.includes(o) ? ' option--active' : '')}
+                onClick={() => setOccasions((prev) => toggleTag(prev, o))}
+              >
+                {o}
               </button>
             ))}
           </div>

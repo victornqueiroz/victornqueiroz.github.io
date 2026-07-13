@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
-import { CATEGORIES, FORMALITY, SEASON, EXTRAS, toggleTag } from '../data/constants'
+import { CATEGORIES, FORMALITY, SEASON, EXTRAS, OUTFIT_TAGS, toggleTag } from '../data/constants'
 import TopBar from '../components/TopBar'
 import { Check, Trash } from '../components/Icons'
 
@@ -17,6 +17,7 @@ export default function EditItem() {
   const [formality, setFormality] = useState(item?.formality ?? [])
   const [season, setSeason] = useState(item?.season ?? [])
   const [extras, setExtras] = useState(item?.extras ?? [])
+  const [occasions, setOccasions] = useState(item?.occasions ?? [])
   const [saving, setSaving] = useState(false)
 
   if (!item) {
@@ -32,7 +33,7 @@ export default function EditItem() {
 
   async function save() {
     setSaving(true)
-    await updateItem(id, { category, formality, season, extras })
+    await updateItem(id, { category, formality, season, extras, occasions })
     navigate(-1)
   }
 
@@ -102,6 +103,21 @@ export default function EditItem() {
                 onClick={() => setExtras((prev) => toggleTag(prev, e))}
               >
                 {e}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Occasion · pick any</label>
+          <div className="optionrow">
+            {OUTFIT_TAGS.map((o) => (
+              <button
+                key={o}
+                className={'option' + (occasions.includes(o) ? ' option--active' : '')}
+                onClick={() => setOccasions((prev) => toggleTag(prev, o))}
+              >
+                {o}
               </button>
             ))}
           </div>

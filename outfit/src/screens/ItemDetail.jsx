@@ -25,7 +25,12 @@ export default function ItemDetail() {
 
   const url = item.photo_id ? photoUrls[item.photo_id] : null
   const isLaundry = item.status === 'laundry'
-  const tags = [...(item.formality || []), ...(item.season || []), ...(item.extras || [])]
+  const tags = [
+    ...(item.occasions || []),
+    ...(item.formality || []),
+    ...(item.season || []),
+    ...(item.extras || []),
+  ]
 
   async function toggleLaundry() {
     await updateItem(id, { status: isLaundry ? 'clean' : 'laundry' })

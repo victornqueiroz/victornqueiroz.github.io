@@ -9,34 +9,24 @@ import { Hanger, Check } from '../components/Icons'
 // Closet: one horizontal carousel per clothing type. Same filters as the
 // Outfits tab (season + available + occasion); thumbnails are photo-only.
 export default function Closet() {
-  const { items, outfits } = useData()
+  const { items } = useData()
   const navigate = useNavigate()
   const [season, setSeason] = useState(null)
   const [availableOnly, setAvailableOnly] = useState(false)
   const [occasion, setOccasion] = useState(null)
-
-  // Items worn in at least one outfit tagged with the selected occasion.
-  const occasionItemIds = useMemo(() => {
-    if (!occasion) return null
-    const ids = new Set()
-    for (const o of outfits) {
-      if ((o.tags || []).includes(occasion)) (o.item_ids || []).forEach((id) => ids.add(id))
-    }
-    return ids
-  }, [outfits, occasion])
 
   const byCategory = useMemo(() => {
     const filtered = items.filter(
       (i) =>
         matchesSeason(i, season) &&
         (!availableOnly || i.status === 'clean') &&
-        (!occasionItemIds || occasionItemIds.has(i.id)),
+        (!occasion || (i.occasions || []).includes(occasion)),
     )
     return CATEGORIES.map((c) => ({
       ...c,
       items: filtered.filter((i) => i.category === c.key),
     }))
-  }, [items, season, availableOnly, occasionItemIds])
+  }, [items, season, availableOnly, occasion])
 
   const hasAny = byCategory.some((c) => c.items.length > 0)
 
