@@ -1,35 +1,66 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { SLOTS, CATEGORY_SINGULAR, OUTFIT_TAGS, toggleTag } from '../data/constants'
+import { processImage } from '../data/image'
 import TopBar from '../components/TopBar'
-import { Chevron, Hanger, Check, Plus, X } from '../components/Icons'
+import { Chevron, Hanger, Check, Plus, X, Camera } from '../components/Icons'
 
 // Reached from the Outfits tab (new) or from an outfit's "Edit pieces" (edit).
 // The five standard slots are optional; "Add another item" appends extra pieces
 // of any type, so a look can hold two tops, several accessories, etc.
 export default function Build() {
   const navigate = useNavigate()
-  const { getItem, photoUrls, createOutfit, updateOutfit } = useData()
+  const { getItem, getOutfit, photoUrls, createOutfit, updateOutfit } = useData()
   const { slots, extras, tags, editingId, reset, removeExtra, setTags } = useBuild()
   const [saving, setSaving] = useState(false)
+
+  const fileRef = useRef(null)
+  const [photoFile, setPhotoFile] = useState(null)
+  const [photoPreview, setPhotoPreview] = useState(null)
+  const [decoding, setDecoding] = useState(false)
 
   const slotIds = SLOTS.map((s) => slots[s.key]).filter(Boolean)
   const itemIds = [...slotIds, ...extras]
   const chosen = itemIds.length
 
+  // When editing, show the outfit's existing photo until a new one is picked.
+  const existingOutfit = editingId ? getOutfit(editingId) : null
+  const existingUrl = existingOutfit?.photo_id ? photoUrls[existingOutfit.photo_id] : null
+  const shownPhoto = photoPreview || existingUrl
+
+  async function onPickPhoto(e) {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setPhotoFile(f)
+    setDecoding(true)
+    try {
+      const jpeg = await processImage(f)
+      setPhotoPreview((old) => {
+        if (old) URL.revokeObjectURL(old)
+        return URL.createObjectURL(jpeg)
+      })
+    } catch {
+      alert('Could not read that photo.')
+      setPhotoFile(null)
+    } finally {
+      setDecoding(false)
+    }
+  }
+
   async function save() {
     if (chosen === 0) return
     setSaving(true)
     try {
+      if (photoPreview) URL.revokeObjectURL(photoPreview)
       if (editingId) {
-        await updateOutfit(editingId, { item_ids: itemIds, tags })
+        await updateOutfit(editingId, { item_ids: itemIds, tags }, photoFile)
         const id = editingId
         reset()
         navigate(`/outfit/${id}`)
       } else {
-        const outfit = await createOutfit(itemIds, tags)
+        const outfit = await createOutfit(itemIds, tags, photoFile)
         reset()
         navigate(`/outfit/${outfit.id}`, { replace: true })
       }
@@ -153,6 +184,33 @@ export default function Build() {
           <Plus width={20} height={20} />
           Add another item
         </button>
+
+        <label className="field__label" style={{ marginTop: 22 }}>
+          Outfit photo · optional
+        </label>
+        <button className="photopick" onClick={() => fileRef.current?.click()}>
+          {shownPhoto ? (
+            <img src={shownPhoto} alt="outfit" />
+          ) : (
+            <div>
+              <Camera width={36} height={36} />
+              <div className="photopick__hint">Add a photo of this look</div>
+              <div className="photopick__sub">Used as the thumbnail · HEIC welcome</div>
+            </div>
+          )}
+          {decoding && (
+            <div className="photopick__spinner">
+              <div className="boot__logo" />
+            </div>
+          )}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*,.heic,.heif"
+          hidden
+          onChange={onPickPhoto}
+        />
       </div>
 
       <div className="actionbar">

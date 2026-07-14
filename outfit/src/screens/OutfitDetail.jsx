@@ -2,7 +2,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { outfitLabels } from '../data/constants'
-import OutfitCollage from '../components/OutfitCollage'
+import OutfitImage from '../components/OutfitImage'
 import TopBar from '../components/TopBar'
 import { Trash, Pencil } from '../components/Icons'
 
@@ -54,7 +54,7 @@ export default function OutfitDetail() {
       <TopBar title="Outfit" onBack={() => navigate('/')} />
 
       <div className="detail-body">
-        <OutfitCollage outfit={outfit} className="collage--detail" />
+        <OutfitImage outfit={outfit} variant="detail" />
 
         <div className="pill-row">
           {labels.map((label) => (

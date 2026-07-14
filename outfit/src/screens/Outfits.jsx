@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { outfitMatchesSeason, outfitLabels, OUTFIT_TAGS } from '../data/constants'
-import OutfitCollage from '../components/OutfitCollage'
+import OutfitImage from '../components/OutfitImage'
 import SeasonChips from '../components/SeasonChips'
 import { Layers, Sparkle, Check } from '../components/Icons'
 
@@ -106,7 +106,7 @@ export default function Outfits() {
                   className="outfit-slide"
                   onClick={() => navigate(`/outfit/${o.id}`)}
                 >
-                  <OutfitCollage outfit={o} column />
+                  <OutfitImage outfit={o} />
                   <div className="outfit-slide__scrim" />
                   <div className="outfit-slide__tags">
                     {outfitLabels(o, outfits).map((label) => (

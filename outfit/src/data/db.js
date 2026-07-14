@@ -150,13 +150,14 @@ function autoName() {
   return new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
-export async function createOutfit(itemIds, tags) {
+export async function createOutfit(itemIds, tags, file) {
+  const photo_id = await storePhoto(file)
   const outfit = {
     id: uid(),
     name: autoName(),
     tags: tags || [],
     item_ids: itemIds,
-    photo_id: null,
+    photo_id,
     created_at: new Date().toISOString(),
   }
   const db = await dbPromise
@@ -164,11 +165,16 @@ export async function createOutfit(itemIds, tags) {
   return outfit
 }
 
-export async function updateOutfit(id, patch) {
+// `file`, when given, replaces the outfit's photo (the old one is discarded).
+export async function updateOutfit(id, patch, file) {
   const db = await dbPromise
   const outfit = await db.get('outfits', id)
   if (!outfit) return null
   const next = { ...outfit, ...patch }
+  if (file) {
+    if (outfit.photo_id) await deletePhoto(outfit.photo_id)
+    next.photo_id = await storePhoto(file)
+  }
   await db.put('outfits', next)
   return next
 }
