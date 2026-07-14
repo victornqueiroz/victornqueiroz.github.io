@@ -363,6 +363,13 @@ select {
   background: var(--surface-2);
   overflow: hidden;
 }
+.collage__cell--tap {
+  cursor: pointer;
+  padding: 0;
+}
+.collage__cell--tap:active {
+  opacity: 0.82;
+}
 .collage__laundry {
   position: absolute;
   top: 6px;

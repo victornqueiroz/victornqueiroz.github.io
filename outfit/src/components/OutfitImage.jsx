@@ -8,6 +8,15 @@ export default function OutfitImage({ outfit, variant = 'carousel' }) {
   const { photoUrls } = useData()
   const url = outfit.photo_id ? photoUrls[outfit.photo_id] : null
 
+  // Square thumbnail inside a `.card`.
+  if (variant === 'card') {
+    return url ? (
+      <img className="card__photo" src={url} alt="" />
+    ) : (
+      <OutfitCollage outfit={outfit} />
+    )
+  }
+
   if (url) {
     return (
       <img

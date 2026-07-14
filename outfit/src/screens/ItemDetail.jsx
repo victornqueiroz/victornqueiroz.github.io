@@ -3,7 +3,7 @@ import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { CATEGORY_SINGULAR } from '../data/constants'
 import TopBar from '../components/TopBar'
-import { Hanger, Wash, Check, Sparkle, Pencil } from '../components/Icons'
+import { Hanger, Wash, Check, Sparkle, Pencil, Layers } from '../components/Icons'
 
 export default function ItemDetail() {
   const { id } = useParams()
@@ -87,6 +87,10 @@ export default function ItemDetail() {
           <button className="btn btn--ghost" onClick={addToOutfit}>
             <Sparkle width={20} height={20} />
             Add to outfit
+          </button>
+          <button className="btn btn--ghost" onClick={() => navigate(`/item/${id}/outfits`)}>
+            <Layers width={20} height={20} />
+            Outfits with this item
           </button>
           <button className="btn btn--ghost" onClick={() => navigate(`/item/${id}/edit`)}>
             <Pencil width={20} height={20} />

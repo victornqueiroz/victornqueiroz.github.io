@@ -2,14 +2,14 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { useData } from '../data/DataContext'
 import { useBuild } from '../build/BuildContext'
 import { outfitLabels } from '../data/constants'
-import OutfitImage from '../components/OutfitImage'
+import OutfitCollage from '../components/OutfitCollage'
 import TopBar from '../components/TopBar'
 import { Trash, Pencil } from '../components/Icons'
 
 export default function OutfitDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { getOutfit, getItem, outfits, deleteOutfit } = useData()
+  const { getOutfit, getItem, photoUrls, outfits, deleteOutfit } = useData()
   const { loadForEdit } = useBuild()
 
   const outfit = getOutfit(id)
@@ -48,13 +48,22 @@ export default function OutfitDetail() {
   }
 
   const labels = outfitLabels(outfit, outfits)
+  const photoUrl = outfit.photo_id ? photoUrls[outfit.photo_id] : null
 
   return (
     <div className="screen">
       <TopBar title="Outfit" onBack={() => navigate('/')} />
 
       <div className="detail-body">
-        <OutfitImage outfit={outfit} variant="detail" />
+        {photoUrl && <img className="outfit-photo outfit-photo--detail" src={photoUrl} alt="" />}
+
+        {/* The collage is always shown; tapping a piece opens its other outfits. */}
+        <OutfitCollage
+          outfit={outfit}
+          className="collage--detail"
+          onItemClick={(it) => navigate(`/item/${it.id}/outfits`)}
+        />
+        <div className="subtle-note">Tap a piece to see its outfits</div>
 
         <div className="pill-row">
           {labels.map((label) => (

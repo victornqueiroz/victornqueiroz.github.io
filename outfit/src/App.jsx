@@ -6,6 +6,7 @@ import Closet from './screens/Closet'
 import Laundry from './screens/Laundry'
 import AddItem from './screens/AddItem'
 import ItemDetail from './screens/ItemDetail'
+import ItemOutfits from './screens/ItemOutfits'
 import EditItem from './screens/EditItem'
 import Build from './screens/Build'
 import SlotPicker from './screens/SlotPicker'
@@ -49,6 +50,7 @@ export default function App() {
             <Route path="/laundry" element={<Laundry />} />
             <Route path="/add-item" element={<AddItem />} />
             <Route path="/item/:id" element={<ItemDetail />} />
+            <Route path="/item/:id/outfits" element={<ItemOutfits />} />
             <Route path="/item/:id/edit" element={<EditItem />} />
             <Route path="/build" element={<Build />} />
             <Route path="/build/pick/:slot" element={<SlotPicker />} />

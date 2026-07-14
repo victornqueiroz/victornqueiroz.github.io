@@ -5,7 +5,9 @@ import { Hanger } from './Icons'
 // - `column`: one column, one row per item (used on the Outfits carousel).
 // - otherwise it adapts to the count (1 full, 2 side-by-side, 3 tall+two,
 //   4 grid, 5+ shows three + a "+N" tile). Pieces in the laundry get a marker.
-export default function OutfitCollage({ outfit, className = '', column = false }) {
+// `onItemClick(item)` makes each occupied cell tappable (used on the outfit
+// detail to jump to that item's other outfits).
+export default function OutfitCollage({ outfit, className = '', column = false, onItemClick }) {
   const { items, photoUrls } = useData()
 
   const list = (outfit.item_ids || []).map((id) => items.find((i) => i.id === id)).filter(Boolean)
@@ -14,8 +16,8 @@ export default function OutfitCollage({ outfit, className = '', column = false }
 
   function cell(it, key) {
     const url = it?.photo_id ? photoUrls[it.photo_id] : null
-    return (
-      <div className="collage__cell" key={key}>
+    const inner = (
+      <>
         {it ? (
           url ? (
             <img src={url} alt="" />
@@ -28,6 +30,25 @@ export default function OutfitCollage({ outfit, className = '', column = false }
           <div className="collage__empty" />
         )}
         {it?.status === 'laundry' && <span className="collage__laundry" title="In laundry" />}
+      </>
+    )
+    if (onItemClick && it) {
+      return (
+        <button
+          className="collage__cell collage__cell--tap"
+          key={key}
+          onClick={(e) => {
+            e.stopPropagation()
+            onItemClick(it)
+          }}
+        >
+          {inner}
+        </button>
+      )
+    }
+    return (
+      <div className="collage__cell" key={key}>
+        {inner}
       </div>
     )
   }
