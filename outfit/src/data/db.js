@@ -67,7 +67,10 @@ function normalizeItem(it) {
   else season = [it.season]
   const extras = Array.isArray(it.extras) ? it.extras : []
   const occasions = Array.isArray(it.occasions) ? it.occasions : []
-  return { ...it, formality, season, extras, occasions }
+  const color = it.color || ''
+  const description = it.description || ''
+  const image_prompt = it.image_prompt || ''
+  return { ...it, formality, season, extras, occasions, color, description, image_prompt }
 }
 
 export async function getItems() {
@@ -85,6 +88,9 @@ export async function addItem(fields, file) {
     season: fields.season || [],
     extras: fields.extras || [],
     occasions: fields.occasions || [],
+    color: fields.color || '',
+    description: fields.description || '',
+    image_prompt: fields.image_prompt || '',
     status: 'clean',
     photo_id,
     created_at: new Date().toISOString(),

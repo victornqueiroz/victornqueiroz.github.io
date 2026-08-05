@@ -18,6 +18,9 @@ export default function EditItem() {
   const [season, setSeason] = useState(item?.season ?? [])
   const [extras, setExtras] = useState(item?.extras ?? [])
   const [occasions, setOccasions] = useState(item?.occasions ?? [])
+  const [color, setColor] = useState(item?.color ?? '')
+  const [description, setDescription] = useState(item?.description ?? '')
+  const [imagePrompt, setImagePrompt] = useState(item?.image_prompt ?? '')
   const [saving, setSaving] = useState(false)
 
   if (!item) {
@@ -33,7 +36,16 @@ export default function EditItem() {
 
   async function save() {
     setSaving(true)
-    await updateItem(id, { category, formality, season, extras, occasions })
+    await updateItem(id, {
+      category,
+      formality,
+      season,
+      extras,
+      occasions,
+      color,
+      description,
+      image_prompt: imagePrompt,
+    })
     navigate(-1)
   }
 
@@ -61,6 +73,38 @@ export default function EditItem() {
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="field">
+          <label className="field__label">Color</label>
+          <input
+            type="text"
+            className="input"
+            value={color}
+            onChange={(e) => setColor(e.target.value)}
+            placeholder="e.g. navy blue"
+          />
+        </div>
+
+        <div className="field">
+          <label className="field__label">Description</label>
+          <input
+            type="text"
+            className="input"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="e.g. cotton t-shirt"
+          />
+        </div>
+
+        <div className="field">
+          <label className="field__label">Image Generation Prompt</label>
+          <textarea
+            className="textarea-prompt"
+            value={imagePrompt}
+            onChange={(e) => setImagePrompt(e.target.value)}
+            placeholder="E-commerce flat-lay prompt template"
+          />
         </div>
 
         <div className="field">

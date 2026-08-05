@@ -7,6 +7,9 @@ create table if not exists items (
   season text[] not null default '{}',
   status text not null default 'clean' check (status in ('clean','laundry')),
   photo_url text,
+  color text,
+  description text,
+  image_prompt text,
   created_at timestamptz default now()
 );
 

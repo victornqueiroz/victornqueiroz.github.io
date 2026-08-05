@@ -62,10 +62,16 @@ export default function ItemDetail() {
           )}
         </button>
 
-        <h1 className="detail-title" style={{ marginTop: 16 }}>
+        <h1 className="detail-title" style={{ marginTop: 16, marginBottom: 4 }}>
           <span className={'dot ' + (isLaundry ? 'dot--laundry' : 'dot--clean')} />
           {CATEGORY_SINGULAR[item.category]}
         </h1>
+
+        {(item.color || item.description) && (
+          <p style={{ margin: '0 0 16px', fontSize: 16, color: 'var(--ink-soft)', textTransform: 'capitalize', fontWeight: '500' }}>
+            {item.color} {item.description}
+          </p>
+        )}
 
         <div className="tagline">
           {tags.length ? (
